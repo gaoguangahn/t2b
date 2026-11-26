@@ -1,15 +1,9 @@
-"""系统内部标准动作协议。
-
-这里定义的是已经解析完成、可被执行器和后续 trace/codegen 复用的内部动作结构。
-不要把这里的 schema 直接当作 LLM tool schema；面向模型的工具定义位于
-``exploration.tools.tool_definitions``。
-"""
-
+"""服务端执行器使用的动作参数。"""
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ClickPoint(BaseModel):
@@ -19,51 +13,9 @@ class ClickPoint(BaseModel):
     y: int = Field(ge=0, le=1000)
 
 
-class ClickBounds(RootModel[tuple[
-    Annotated[int, Field(ge=0, le=1000)],
-    Annotated[int, Field(ge=0, le=1000)],
-    Annotated[int, Field(ge=0, le=1000)],
-    Annotated[int, Field(ge=0, le=1000)],
-]]):
-    """Normalized bounds [x1, y1, x2, y2]."""
-
-    @model_validator(mode="after")
-    def validate_bounds(self) -> "ClickBounds":
-        if self.x2 <= self.x1:
-            raise ValueError("bounds requires x2 > x1")
-        if self.y2 <= self.y1:
-            raise ValueError("bounds requires y2 > y1")
-        return self
-
-    @property
-    def x1(self) -> int:
-        return self.root[0]
-
-    @property
-    def y1(self) -> int:
-        return self.root[1]
-
-    @property
-    def x2(self) -> int:
-        return self.root[2]
-
-    @property
-    def y2(self) -> int:
-        return self.root[3]
-
-    def center_point(self) -> ClickPoint:
-        """Return the normalized center point of these bounds."""
-
-        return ClickPoint(
-            x=round((self.x1 + self.x2) / 2),
-            y=round((self.y1 + self.y2) / 2),
-        )
-
-
 class ActionArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    bounds: ClickBounds | None = None
     text: str | None = None
     direction: Literal["up", "down", "left", "right"] | None = None
     times: int | None = Field(default=None, ge=1, le=10)
@@ -75,9 +27,6 @@ class ActionArgs(BaseModel):
 
 
 ActionType = Literal[
-        "click",
-        "double_click",
-        "long_click",
         "input_text",
         "swipe",
         "drag",
@@ -102,11 +51,6 @@ class ResolvedAction(BaseModel):
     def validate_action(self) -> "ResolvedAction":
         args = self.args
 
-        if (
-            self.action in {"click", "double_click", "long_click"}
-            and args.bounds is None
-        ):
-            raise ValueError(f"{self.action} requires args.bounds")
         if self.action == "input_text" and not args.text:
             raise ValueError("input_text requires args.text")
         if self.action == "swipe":

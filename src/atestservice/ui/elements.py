@@ -63,19 +63,3 @@ def boolean_value(value):
     if isinstance(value, str) and value.strip().lower() in {"true", "false"}:
         return value.strip().lower() == "true"
     return None
-
-
-def contains(outer, inner):
-    """判断同一坐标空间内的矩形包含关系。"""
-    return bool(outer and inner and outer[0] <= inner[0] and outer[1] <= inner[1]
-                and outer[2] >= inner[2] and outer[3] >= inner[3])
-
-
-def intersects(a, b):
-    """判断两个矩形是否有正面积交集。"""
-    return bool(a and b and min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1]))
-
-
-def matches(element, selector):
-    """按选择器中实际提供的属性匹配控件。"""
-    return all(element.get(k) == v for k, v in selector.model_dump(exclude_none=True).items())

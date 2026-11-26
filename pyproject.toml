@@ -4,15 +4,14 @@ version = "0.1.0"
 description = "Phone Agent Cloud Server"
 requires-python = ">=3.11"
 dependencies = [
+    "anyio>=4.5",
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.30.0",
     "pydantic>=2.0.0",
     "python-multipart>=0.0.9",
-    "requests>=2.31.0",
     "websockets>=12.0",
-    "langchain>=0.3.0",
     "langchain-openai>=0.2.0",
-    "langgraph>=0.2.0",
+    "mcp>=1.12,<2",
 ]
 
 [project.scripts]
@@ -31,11 +30,8 @@ llm-local = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.package-data]
-atestservice = ["case_preparation/prompts/*.md", "exploration/prompts/*.md", "exploration/case_structuring/prompts/*.md", "script_generation/prompts/*.md", "script_generation/profiles/*.md"]
-
 [tool.setuptools.exclude-package-data]
-"*" = ["config.ini", "models.ini", "*.local.*"]
+"*" = ["config.ini", "*.local.*"]
 
 [tool.uv]
 package = true

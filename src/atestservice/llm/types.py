@@ -1,4 +1,4 @@
-﻿"""LLM 层共享类型定义。
+"""LLM 层共享类型定义。
 
 LLM 层只描述“有哪些模型、如何连接、模型具备什么能力”。
 每个 node / agent loop 的 temperature、timeout、token 上限等调用参数，
@@ -8,15 +8,8 @@ LLM 层只描述“有哪些模型、如何连接、模型具备什么能力”�
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Literal, Protocol, TypeAlias, TypeVar
+from typing import Any, Literal, TypeAlias
 
-from pydantic import BaseModel
-
-T = TypeVar("T", bound=BaseModel)
-
-StructuredOutputMethod: TypeAlias = Literal[
-    "function_calling", "json_mode", "json_schema"
-]
 ImageInputPolicy: TypeAlias = Literal["error", "drop"]
 
 
@@ -26,8 +19,6 @@ class LLMCapabilities:
 
     supports_vision: bool = False
     supports_tool_calling: bool = True
-    supports_json_schema: bool = True
-    supports_json_mode: bool = True
 
 
 @dataclass(slots=True)
@@ -38,7 +29,6 @@ class LLMCallOptions:
     top_p: float | None = None
     max_completion_tokens: int | None = None
     timeout: float | None = None
-    structured_output_method: StructuredOutputMethod | None = None
 
 
 @dataclass(slots=True)
@@ -47,57 +37,8 @@ class LLMModelConfig:
 
     base_url: str
     model: str
-    api_key: str = "EMPTY"
-    default_headers: dict[str, str] = field(default_factory=dict)
+    api_key: str = field(default="EMPTY", repr=False)
+    default_headers: dict[str, str] = field(default_factory=dict, repr=False)
     extra_body: dict[str, Any] = field(default_factory=dict)
-    structured_output_method: StructuredOutputMethod = "json_schema"
     capabilities: LLMCapabilities = field(default_factory=LLMCapabilities)
     image_input_policy: ImageInputPolicy = "error"
-
-
-class StructuredLLM(Protocol):
-    """图节点依赖的最小 LLM 接口。"""
-
-    @property
-    def message_builder(self) -> Any:
-        """返回带当前模型能力约束的消息构造器。"""
-        ...
-
-    async def invoke_structured(
-        self,
-        prompt: Any,
-        schema: type[T],
-        *,
-        options: LLMCallOptions | None = None,
-    ) -> T:
-        """调用模型并返回已通过 Pydantic 校验的结构化结果。"""
-        ...
-
-    async def invoke_structured_debug(
-        self,
-        prompt: Any,
-        schema: type[T],
-        *,
-        options: LLMCallOptions | None = None,
-    ) -> dict[str, Any]:
-        """调用结构化输出，并返回 parsed 对象和原始响应诊断信息。"""
-        ...
-    async def invoke_tool(
-        self,
-        prompt: Any,
-        tools: list[type[BaseModel]],
-        *,
-        options: LLMCallOptions | None = None,
-    ) -> dict[str, Any]:
-        """调用模型选择一个工具，并返回工具名和参数。"""
-        ...
-
-    async def invoke_tool_message(
-        self,
-        prompt: Any,
-        tools: list[type[BaseModel]],
-        *,
-        options: LLMCallOptions | None = None,
-    ) -> Any:
-        """调用模型选择工具，并返回原始 AIMessage。"""
-        ...

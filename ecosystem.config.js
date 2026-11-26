@@ -5,7 +5,7 @@ module.exports = {
     {
       name: "atestservice-api",
       script: path.join(__dirname, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python"),
-      args: "-m atestservice.main --host 0.0.0.0 --port 9091",
+      args: "-m atestservice.main",
       cwd: __dirname,
       watch: false,
       autorestart: true,

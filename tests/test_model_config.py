@@ -1,31 +1,47 @@
-"""Model-specific request parameters loaded from local INI files."""
 import unittest
 from unittest.mock import mock_open, patch
 
-from atestservice.llm.models import default_llm_models
+from atestservice.config import load_settings
+from atestservice.llm.models import get_llm_model_config
 
 
-class ModelConfigTests(unittest.TestCase):
-    def load(self, text):
-        with patch("builtins.open", mock_open(read_data=text)):
-            return default_llm_models("models.ini")
+class ConfigTests(unittest.TestCase):
+    def test_server_and_default_model_share_one_file(self):
+        config = """
+[server]
+host = 0.0.0.0
+port = 9191
+[auth]
+token = test-token
+[models]
+default = qwen
+[qwen]
+base_url = https://example.test/v1
+model = qwen
+supports_vision = true
+extra_body = {"chat_template_kwargs": {"enable_thinking": false}}
+[company]
+base_url = https://example.test/v1
+model = company
+api_key_env = TEST_MODEL_KEY
+employee_no_env = TEST_EMPLOYEE
+"""
+        with patch("builtins.open", mock_open(read_data=config)):
+            settings = load_settings()
+            model = get_llm_model_config()
+            with patch.dict("os.environ", {"TEST_MODEL_KEY": "KEY", "TEST_EMPLOYEE": "001"}):
+                company = get_llm_model_config("company")
+        self.assertEqual((settings.host, settings.port, settings.auth_token), ("0.0.0.0", 9191, "test-token"))
+        self.assertEqual(model.model, "qwen")
+        self.assertTrue(model.capabilities.supports_vision)
+        self.assertEqual(model.extra_body, {"chat_template_kwargs": {"enable_thinking": False}})
+        self.assertEqual(company.api_key, "KEY")
+        self.assertEqual(company.default_headers, {"x-cm-employee-no": "001"})
 
-    def test_extra_body_preserves_false_and_nested_values_per_model(self):
-        models = self.load(
-            '[qwen]\nextra_body = {"enable_thinking": false}\n'
-            '[local]\nextra_body = {"chat_template_kwargs": {"enable_thinking": false}}\n'
-            '[other]\nmodel = other\n'
-        )
-        self.assertEqual(models["qwen"].extra_body, {"enable_thinking": False})
-        self.assertEqual(models["local"].extra_body, {"chat_template_kwargs": {"enable_thinking": False}})
-        self.assertEqual(models["other"].extra_body, {})
-
-    def test_invalid_json_identifies_model_without_echoing_configuration(self):
-        with self.assertRaisesRegex(ValueError, "模型 qwen 的 extra_body") as raised:
-            self.load('[qwen]\nextra_body = {"private": "SECRET", "enable_thinking": False}\n')
-        self.assertNotIn("SECRET", str(raised.exception))
-
-    def test_extra_body_requires_an_object(self):
-        for value in ('[]', 'null', 'false', '"text"', '42'):
-            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "JSON 对象"):
-                self.load(f'[qwen]\nextra_body = {value}\n')
+    def test_invalid_extra_body_does_not_echo_configuration(self):
+        prefix = "[models]\ndefault = qwen\n[qwen]\nbase_url=https://example.test\nmodel=qwen\n"
+        for extra in ('[]', '{"secret": "SECRET",}', 'null'):
+            config = prefix + "extra_body = " + extra
+            with patch("builtins.open", mock_open(read_data=config)), self.assertRaisesRegex(ValueError, "JSON 对象") as raised:
+                get_llm_model_config()
+            self.assertNotIn("SECRET", str(raised.exception))

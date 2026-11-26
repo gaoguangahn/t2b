@@ -41,28 +41,6 @@ def to_normalized_bounds(bounds: list[float], screen_size: Any) -> list[float]:
     return [x1 * 1000 / width, y1 * 1000 / height, x2 * 1000 / width, y2 * 1000 / height]
 
 
-def bounds_to_normalized_point(bounds: Any) -> list[float] | None:
-    """将 0～1000 矩形中心转换为脚本使用的 0～1 点击点。"""
-    parsed_bounds = parse_bounds(bounds)
-    if parsed_bounds is None:
-        return None
-    x1, y1, x2, y2 = parsed_bounds
-    return [round(((x1 + x2) / 2) / 1000, 4), round(((y1 + y2) / 2) / 1000, 4)]
-
-
-def click_point_to_normalized_point(point: Any) -> list[float] | None:
-    """将工具的 0～1000 点击点转换为脚本使用的 0～1 点击点。"""
-    if not isinstance(point, dict):
-        return None
-    try:
-        x, y = float(point.get("x")), float(point.get("y"))
-    except (TypeError, ValueError, OverflowError):
-        return None
-    if not isfinite(x) or not isfinite(y):
-        return None
-    return [round(x / 1000, 4), round(y / 1000, 4)]
-
-
 def screen_dimension(screen_size: Any, name: str) -> int | None:
     """从屏幕尺寸模型或字典中读取正整数宽高。"""
     value = getattr(screen_size, name, None)

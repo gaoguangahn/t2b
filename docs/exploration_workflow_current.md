@@ -54,8 +54,7 @@
 | --- | --- |
 | 手机动作 | 标记为false时执行当前指令；true时先校验前后两条指令与动作，再保存边界、推进并执行下一条动作；先登记 pending，再执行并自动采集新页面 |
 | Observe | 检查预算，可短暂等待，新增 observation；不新增 operation |
-| CompleteInstruction | 绑定当前指令after检查点，推进游标，绑定下一条before检查点；不执行动作，不按工具类别判断完成 |
-| CompleteStep | 仅剩最后一条时可同时完成该指令并结束整块；全部已完成也可结束；多条尚未完成则拒绝；error 可直接结束 |
+| CompleteInstruction | 绑定当前指令after检查点并推进；有下一条则绑定其before，最后一条则绑定整块after并直接返回completed，不再请求模型 |
 | ReportBlocker | 返回阻塞结果，外层停止后续目标块 |
 
 方法选择由操作提示词和工具说明指导：启动应用用StartApp、停止应用用StopApp、系统桌面用Home、多任务用OpenMultitask、控制中心用OpenControl、通知栏用OpenNotification。Instruction只保存id/text，一条要求可以组合多个工具。已删除基于kind的动作/完成门禁、方法映射和policy.py；程序不再判断某条指令必须先成功调用哪种方法。参数校验、进度边界和执行结果处理继续保留。
@@ -66,11 +65,11 @@
 
 ## 4. 完成标记与控制工具
 
-只有手机动作工具接收 complete_current_instruction：false 表示动作属于当前指令；true 表示当前指令在本动作之前已完成，本动作属于紧邻的下一条指令。它不能表达动作执行后的完成预期。Observe、CompleteInstruction、CompleteStep、ReportBlocker不携带该标记，避免控制工具叠加完成语义。
+只有手机动作工具接收 complete_current_instruction：false 表示动作属于当前指令；true 表示当前指令在本动作之前已完成，本动作属于紧邻的下一条指令。它不能表达动作执行后的完成预期。Observe、CompleteInstruction、ReportBlocker不携带该标记，避免控制工具叠加完成语义。
 
 true的执行顺序：工具参数先由决策解析校验，再由progress.validate_advance确认存在下一条指令；通过后捕获当前after边界、推进游标、捕获下一条before边界、登记并下发动作。不按当前或下一条的语义类别校验工具，不做独立完成复核；语义完成依据由原操作Agent判断。校验失败不推进、不记录边界、不下发动作。
 
-没有下一条指令时，动作加true会被拒绝；最后一条仍需动作时用false，看到动作后页面已达到要求再CompleteStep。不能先推进到末尾再丢弃动作。下一动作下发后的实际执行失败属于下一条指令，已经合法完成的上一条不回滚；原有执行结果与恢复逻辑继续生效。
+没有下一条指令时，动作加true会被拒绝；最后一条仍需动作时用false，看到动作后页面已达到要求再CompleteInstruction。不能先推进到末尾再丢弃动作。下一动作下发后的实际执行失败属于下一条指令，已经合法完成的上一条不回滚；原有执行结果与恢复逻辑继续生效。
 
 例如当前指令 i1 是搜索，下一条 i2 是返回首页：
 
@@ -81,10 +80,10 @@ true的执行顺序：工具参数先由决策解析校验，再由progress.vali
   → 游标推进到 i2
   → 同一轮执行 Back，该动作归属 i2
   → 自动观察返回后的页面
-  → 若最后一条要求已达到，调用 CompleteStep，保存 i2 和整块完成边界
+  → 若最后一条要求已达到，调用 CompleteInstruction，代码保存 i2 和整块完成边界并返回
 ```
 
-当前指令已完成但暂时不选下一动作时，可单独CompleteInstruction。最后一条可直接通过CompleteStep完成，不必先CompleteInstruction；也支持全部先CompleteInstruction再CompleteStep。控制工具不下发给手机、不新增operation，正常快速路径每轮仍只调用一个工具，不增加独立模型请求。原有动作预算、Observe预算、参数校验和失败停止行为继续生效。
+当前指令已完成但暂时不选下一动作时，可单独CompleteInstruction。最后一条也用同一工具，代码发现全部指令已完成即结束目标块；工具列表与内部决策不再包含CompleteStep/finish。CompleteInstruction.summary始终只说明当前指令，不要求最后一条改写为整块总结。成功StepResult.summary由代码填写“已完成：”加step.goal，前序上下文继续使用该摘要；阻塞和执行错误保留实际原因。控制工具不下发给手机、不新增operation，不增加整块完成或总结模型请求。原有动作预算、Observe预算、参数校验和失败停止行为继续生效。
 
 ## 5. 实际发送给模型的上下文
 
@@ -218,7 +217,7 @@ execution.status 统一为 pending/succeeded/failed/unknown。success 只用于�
 
 每个目标块的最终结果只由外层 `case_step_finished` 发布一次，标题按实际状态区分执行完成、执行失败和遇到阻塞。结果事件包含摘要、步骤结果 JSON，以及模型结束决策 JSON（若有）；原始工具调用可在结束决策中查看。结束决策只作为事件详情传递，不加入跨阶段探索结果。
 
-内层不再额外发布 `step_agent_loop` 结束通知，已接受的 CompleteStep / ReportBlocker 决策合入最终结果。CompleteStep 同时完成最后一条指令时也合并通知；其他指令进度、操作与观察事件继续保留。提前结束请求被拒绝时发布 `step_finish_rejected`，不会显示成步骤成功。全部目标块完成后，额外发布一次 `run_case_steps`，标题为“探索阶段完成”。现有事件封装与 blocks 格式不变。
+内层不再额外发布 `step_agent_loop` 结束通知，最后一条 CompleteInstruction 或 ReportBlocker 决策合入最终结果；最后指令不再单独发布 agent_decision 或 instruction_completed，其他指令进度、操作与观察事件继续保留。旧CompleteStep响应按未知工具处理，进入现有响应纠正机制，不跳过指令；不再发布step_finish_rejected。全部目标块完成后，额外发布一次 `run_case_steps`，标题为“探索阶段完成”。现有事件封装与 blocks 格式不变。
 
 ## 11. 当前边界
 

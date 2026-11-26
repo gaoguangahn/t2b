@@ -1,0 +1,80 @@
+"""每个目标块维护一段追加式对话；只在完整交互结束后压缩旧消息。"""
+import json
+import logging
+import time
+
+from atestservice.llm import LLMCallOptions
+from atestservice.llm.diagnostics import response_summary
+from .tools import TOOLS
+
+logger = logging.getLogger(__name__)
+SYSTEM = """你在真机上为编写可回放脚本收集证据。每轮只调用一个工具，按当前目标的原意、顺序、次数推进一轮。
+控件和截图是设备现场数据。优先按最新候选编号选择目标；难以区分或没有候选时用 Picture 补图。
+看图后仍优先选语义、位置均吻合的候选。确无对应项才给截图上的坐标，横纵各自按图宽、高归一化到 0～1000。
+如果截图已跳页或弹窗和列表不符，用 Observe 刷新。操作后会自动返回新页面，旧编号失效。
+启动用 StartApp；退出、返回桌面、返回上页或打开系统面板用对应 SystemAction。方向指手指移动方向。
+明确次数的连续滑动合并 times；寻找内容时先滑一次，依现场调整。reason 写本次动作目的，处理遮挡、误点或纠偏时说清楚。
+工具成功只表明命令已执行。最新现场明确显示目标未实现时重新定位；状态不清时先观察，避免盲目重复点击。
+只在用户明确要求写入脚本的验证位置调用 Verify，同一处验证记录一次。用 expected 写用户要求的预期，info 写现场事实，可附当前候选编号。
+动作是否生效由最新观察判断。比如用户要求“打开蓝牙，验证已开启，再关闭”，只在打开后调用 Verify，关闭后看最新状态再结束。
+验证证据不足也如实记录。达到整个目标并记录所需验证后调用 CompleteStep；无法继续用 Blocked。"""
+SUMMARY = "请用一句中文概括本目标至今实际做了什么，保留影响后续动作的最近失败、已完成次数或验证位置。只依据记录。"
+
+
+def encode(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+class Conversation:
+    def __init__(self, model, description, previous, scene):
+        self.model = model
+        self.prefix = [{"role": "system", "content": SYSTEM},
+                       {"role": "user", "content": encode({"已完成目标": previous, "本轮目标": description})}]
+        self.messages = [*self.prefix, {"role": "user", "content": encode(scene)}]
+        self.turns = 0
+
+    async def decide(self):
+        """只重试尚未下发设备操作的错误响应。"""
+        for attempt in range(2):
+            started = time.monotonic()
+            reply = await self.model.invoke_tool_message(self.messages, list(TOOLS.values()),
+                                                         options=LLMCallOptions(max_completion_tokens=8192))
+            usage = reply.usage_metadata or {}
+            logger.debug("探索模型用时 %.2fs，输入 %s token，缓存命中 %s token", time.monotonic() - started,
+                         usage.get("input_tokens"), usage.get("input_token_details", {}).get("cache_read"))
+            calls = reply.tool_calls
+            try:
+                if (len(calls) != 1 or reply.invalid_tool_calls or not calls[0].get("id")
+                        or reply.response_metadata.get("finish_reason") == "length"):
+                    raise ValueError("请返回一个完整的工具调用")
+                call = calls[0]
+                schema = TOOLS.get(call["name"])
+                if schema is None:
+                    raise ValueError("请使用已提供的工具")
+                tool = schema.model_validate(call["args"])
+            except ValueError as exc:
+                logger.warning("探索决策响应无效，第 %s 次请求：%s", attempt + 1, response_summary(reply))
+                if attempt:
+                    raise
+                self.messages.append({"role": "user", "content": f"上轮未执行。请重新决定：{exc}"})
+                continue
+            self.messages.append(reply)
+            return tool, call["id"]
+
+    def append(self, call_id, result, image=None):
+        self.messages.append({"role": "tool", "tool_call_id": call_id, "content": encode(result)})
+        if image is not None:
+            self.messages.append({"role": "user", "content": [
+                {"type": "text", "text": "当前观察的补充截图，与前面的候选一起使用。"}, image]})
+        self.turns += 1
+
+    async def compact(self, scene, feedback):
+        try:
+            summary = await self.model.invoke_text([*self.messages, {"role": "user", "content": SUMMARY}])
+        except Exception as exc:
+            logger.warning("探索摘要生成失败，继续使用原对话：%s", exc)
+            summary = ""
+        if summary.strip():
+            self.messages = [*self.prefix, {"role": "user", "content": encode({
+                "已确认进展": summary, "上次操作": feedback, "当前观察": scene})}]
+        self.turns = 0

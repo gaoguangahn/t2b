@@ -48,13 +48,7 @@ def get_current_user(
 def get_websocket_user(websocket: WebSocket, settings: ServerSettings) -> AuthUser:
     """WebSocket 连接鉴权。"""
 
-    token = websocket.query_params.get("token")
-    if token is None:
-        token = _extract_token(
-            websocket.headers.get("authorization"),
-            websocket.headers.get("x-atest-token"),
-        )
-
+    token = _extract_token(websocket.headers.get("authorization"), websocket.headers.get("x-atest-token"))
     return verify_token(token, settings)
 
 

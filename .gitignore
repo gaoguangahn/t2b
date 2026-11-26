@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+/.pytest-output/
 .mypy_cache/
 .ruff_cache/
 .pyre/
@@ -12,6 +13,7 @@ __pycache__/
 .uv-cache/
 .uv-python/
 venv/
+.device-bridge/
 env/
 ENV/
 
