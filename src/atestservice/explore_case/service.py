@@ -1,6 +1,6 @@
 """每个目标只探索一轮；对外按发生顺序记录动作和验证，失败时交付已有轨迹。"""
+import asyncio
 from collections.abc import Awaitable, Callable
-from pathlib import Path
 
 from atestservice.contracts.action import ClickPoint
 from atestservice.contracts.execution import ExecutionResult
@@ -22,14 +22,14 @@ async def await_model(call):
 
 async def explore(
     steps: list[Step], *, run_id: str, device: DeviceClient,
-    model: LangChainStructuredLLM, directory: Path, progress: Progress, model_call: ModelCall = await_model,
+    model: LangChainStructuredLLM, progress: Progress, model_call: ModelCall = await_model,
 ) -> ExplorationResult:
     results = []
-    for index, step in enumerate(steps, 1):
+    for step in steps:
         result = StepResult(**step.model_dump())
         previous = [item.description for item in results]
         results.append(result)
-        page = Observation(device, directory / str(index))
+        page = Observation(device)
         try:
             await progress("step_started", step.description)
             await explore_step(result, previous, page, model, progress, model_call)
@@ -52,6 +52,7 @@ async def explore_step(
         tool, call_id = await model_call(chat.decide())
         if isinstance(tool, CompleteStep):
             result.status = "completed"
+            result.reason = tool.reason
             return
         if isinstance(tool, Blocked):
             result.reason = tool.reason
@@ -83,7 +84,7 @@ async def explore_step(
             await progress("verify", check.expected)
             continue
 
-        before_activity = page.activity
+        action.activity_before = page.activity or None
         before_control = page.get(tool.element) if isinstance(tool, Tap) and tool.element else None
         executor.set_screen_size(page.size)
         result.trace.append(action)
@@ -101,9 +102,11 @@ async def explore_step(
         if execution.message:
             action.outcome = execution.message
         await progress("action", f"{action.tool} · {action.reason}")
+        # 给整次操作的界面动效留出时间，再读取 Activity 和控件。显式等待已在执行器完成。
+        if action.tool != "wait":
+            await asyncio.sleep(1)
         scene = await page.refresh()
-        if before_activity and page.activity:
-            action.activity_changed = before_activity != page.activity
+        action.activity_after = page.activity or None
         # 开关能提供实际的前后状态，即使命令回执成功也可辨认点击未生效。
         if before_control and before_control.element["checkable"]:
             current = next((c for c in page.controls.values() if c.selector == before_control.selector), None)

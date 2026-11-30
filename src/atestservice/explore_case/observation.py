@@ -1,9 +1,6 @@
 """采集当页控件、建立仅对当页有效的候选编号，按需补充截图。"""
-import base64
-import json
 from collections import Counter
 from dataclasses import dataclass
-from pathlib import Path
 
 from atestservice.contracts.action import ClickPoint
 from atestservice.contracts.observation import ScreenSize
@@ -44,9 +41,8 @@ def candidates(elements, revision):
 
 
 class Observation:
-    def __init__(self, device: DeviceClient, directory: Path):
+    def __init__(self, device: DeviceClient):
         self.device = device
-        self.directory = directory
         self.revision = 0
         self.has_image = False
         self.controls: dict[str, Candidate] = {}
@@ -68,9 +64,6 @@ class Observation:
         self.activity = status.get("activity_name")
         self.controls = candidates(elements, self.revision)
         scene = {"package": status.get("package_name"), "activity": self.activity}
-        evidence = {**scene, "size": self.size.model_dump(), "elements": elements}
-        self.directory.mkdir(parents=True, exist_ok=True)
-        (self.directory / f"{self.revision}.json").write_text(json.dumps(evidence, ensure_ascii=False), encoding="utf-8")
         visible = []
         for key, candidate in self.controls.items():
             item = candidate.element
@@ -89,7 +82,6 @@ class Observation:
         shot = await self.device.screenshot(filename, scale_factor=0.5)
         data = shot.get("image")
         if not data:
-            raise RuntimeError(shot.get("message") or "插件未返回截图")
-        (self.directory / filename).write_bytes(base64.b64decode(data))
+            raise RuntimeError(shot.get("message") or "桥接未返回截图")
         self.has_image = True
         return {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{data}"}}

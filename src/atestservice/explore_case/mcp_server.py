@@ -2,7 +2,6 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
@@ -43,8 +42,7 @@ class BridgeAuth:
         await self.app(scope, receive, send)
 
 
-def create_device_app(settings: ServerSettings | None = None, *, model_factory=create_llm,
-                      evidence_dir: Path = Path("data/explore_case")) -> FastAPI:
+def create_device_app(settings: ServerSettings | None = None, *, model_factory=create_llm) -> FastAPI:
     settings = settings or load_settings()
     sessions = BridgeSessionManager()
     mcp = FastMCP("atestservice", host=settings.host, streamable_http_path="/",
@@ -101,7 +99,7 @@ def create_device_app(settings: ServerSettings | None = None, *, model_factory=c
                 await progress("run_started", "开始探索用例")
                 device = BridgeActionClient(sessions, session.session_id, run_id=run_id)
                 result = await explore(steps, run_id=run_id, device=device, model=model_factory(),
-                                       directory=evidence_dir / run_id, progress=progress, model_call=model_call)
+                                       progress=progress, model_call=model_call)
                 if result.status == "completed":
                     await progress("run_finished", "探索完成")
                 else:

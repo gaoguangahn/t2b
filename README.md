@@ -47,7 +47,7 @@ Copy-Item -LiteralPath 'skills/mobile-case-script/SKILL.md',
 
 服务启动后，连接已授权 USB 调试的手机，然后在 Codex 输入：
 
-> `$mobile-case-script` 把这个用例实现成 exfw DynamicCase 脚本：打开蓝牙，验证已开启，然后关闭蓝牙。
+> `$mobile-case-script` 把“打开蓝牙，验证已开启，然后关闭蓝牙”实现成性能动态模型用例。
 
 Skill 用自带的 `scripts/explore.ps1` 启动桥接并获取轨迹，无需在 Codex 注册 MCP。首次探索会在 Skill 内创建 `.device-bridge/venv`。更新时可以重复复制并保留这个目录。首次连接需要 ADB，以及 Python 3.11+ 或 uv。[Windows 设备连接](skills/mobile-case-script/references/device.md)
 
@@ -64,7 +64,9 @@ Skill 用自带的 `scripts/explore.ps1` 启动桥接并获取轨迹，无需在
 }
 ```
 
-每个目标块在手机上探索一轮。`repeat` 由 agent 写入生成的脚本。返回的 `trace` 按顺序包含 `action` 和 `verify`，坐标单位是屏幕各轴的 0～1000。设备断开后，结果包含已记录的轨迹和阻塞原因。现场观察保存在 `data/explore_case/<run_id>/`。
+每个目标块在手机上探索一轮。`repeat` 由 agent 写入生成的脚本。返回的 `trace` 按顺序包含 `action` 和 `verify`，坐标单位是屏幕各轴的 0～1000。设备断开后，结果包含已记录的轨迹和阻塞原因。截图和控件树只在探索期间使用，由 Skill 根据返回的轨迹生成脚本。
+
+动作结果、完成次数和 Activity 等字段见 [探索结果字段](skills/mobile-case-script/references/generate.md#探索结果字段)。
 
 ## 测试
 

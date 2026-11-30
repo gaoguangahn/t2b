@@ -1,12 +1,9 @@
 """从 MCP 和桥接 WebSocket 验证探索能力，模型与手机使用可控替身。"""
 import asyncio
 import base64
-import shutil
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from types import SimpleNamespace
-from uuid import uuid4
 
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
@@ -40,15 +37,12 @@ class ScriptedModel:
 
 
 class ExploreCaseMcpTests(unittest.TestCase):
-    def run_case(self, model, *, repeat=1, unknown=False, disconnect_on=None):
+    def run_case(self, model, *, repeat=1, unknown=False, disconnect_on=None, checked_activity="Settings"):
         commands, events = [], []
         checked = False
-        folder = Path("data") / f"test_explore_case_{uuid4().hex}"
-        folder.mkdir(parents=True)
-        self.addCleanup(shutil.rmtree, folder)
         with ThreadPoolExecutor(max_workers=1) as pool:
             app = create_device_app(ServerSettings(auth_token="test"),
-                                    model_factory=lambda: model, evidence_dir=Path(folder))
+                                    model_factory=lambda: model)
             with TestClient(app, base_url="http://127.0.0.1:9091") as client:
                 with client.websocket_connect("/ws/device", headers=HEADERS) as plugin:
                     plugin.send_json({"type": "register", "device_id": "fake"})
@@ -72,7 +66,8 @@ class ExploreCaseMcpTests(unittest.TestCase):
                                 plugin.close(code=1001, reason="Android device disconnected")
                                 break
                             if action == "device.status":
-                                data = {"width": 100, "height": 200, "activity_name": "Settings"}
+                                data = {"width": 100, "height": 200,
+                                        "activity_name": checked_activity if checked else "Settings"}
                             elif action == "page_elements":
                                 data = {"elements": [
                                     {"resourceId": "app:id/switch", "text": "蓝牙", "bounds": [50, 50, 100, 100],
@@ -100,8 +95,6 @@ class ExploreCaseMcpTests(unittest.TestCase):
                 reply = response.json()["result"]
                 self.assertFalse(reply.get("isError"), reply)
                 result = reply["structuredContent"]
-                scenes = list(Path(folder).rglob("*.json"))
-                self.assertTrue(scenes, result)
         return result, commands, events
 
     def test_ordered_trace_and_repeat(self):
@@ -109,16 +102,21 @@ class ExploreCaseMcpTests(unittest.TestCase):
             ("Tap", {"gesture": "click", "element": "1.e0"}),
             ("Verify", {"expected": "蓝牙已开启", "info": "读取开关状态", "element": "2.e0"}),
             ("Tap", {"gesture": "click", "element": "2.e0"}),
-            ("CompleteStep", {}),
+            ("CompleteStep", {"reason": "蓝牙开关已回到关闭状态"}),
         ])
-        result, commands, events = self.run_case(model, repeat=3)
+        result, commands, events = self.run_case(model, repeat=3, checked_activity="BluetoothSettings")
         self.assertEqual(result["status"], "completed")
         step = result["steps"][0]
         self.assertEqual(step["repeat"], 3)
+        self.assertEqual(step["reason"], "蓝牙开关已回到关闭状态")
         self.assertEqual(commands.count("click"), 2)
         self.assertNotIn("screenshot", commands)
         self.assertEqual([item["type"] for item in step["trace"]], ["action", "verify", "action"])
         self.assertEqual(step["trace"][0]["args"], {"resourceId": "app:id/switch"})
+        first, _, last = step["trace"]
+        self.assertEqual((first["activity_before"], first["activity_after"]), ("Settings", "BluetoothSettings"))
+        self.assertEqual((last["activity_before"], last["activity_after"]), ("BluetoothSettings", "Settings"))
+        self.assertNotIn("activity_changed", first)
         self.assertTrue(step["trace"][1]["observed"]["checked"])
         self.assertEqual([e["type"] for e in events].count("run_finished"), 1)
 
@@ -140,6 +138,8 @@ class ExploreCaseMcpTests(unittest.TestCase):
         result, commands, events = self.run_case(model, unknown=True)
         self.assertEqual(result["status"], "blocked")
         self.assertEqual(result["steps"][0]["trace"][0]["execution_status"], "unknown")
+        self.assertEqual(result["steps"][0]["trace"][0]["activity_before"], "Settings")
+        self.assertIsNone(result["steps"][0]["trace"][0]["activity_after"])
         self.assertEqual(commands.count("click"), 1)
         self.assertEqual(events[-1]["type"], "run_failed")
 

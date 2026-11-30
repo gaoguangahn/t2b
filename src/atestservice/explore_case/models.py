@@ -17,10 +17,13 @@ class Action(BaseModel):
     tool: str
     args: dict[str, Any]
     reason: str
-    execution_status: Literal["succeeded", "failed", "unknown"] = "unknown"
-    outcome: str | None = None
-    completed_count: int | None = None
-    activity_changed: bool | None = None
+    execution_status: Literal["succeeded", "failed", "unknown"] = Field(
+        default="unknown", description="设备命令的执行回执。业务效果还需结合现场证据判断。",
+    )
+    outcome: str | None = Field(default=None, description="设备反馈或观察到的动作效果。")
+    completed_count: int | None = Field(default=None, description="设备报告的实际完成次数，例如批量滑动次数。")
+    activity_before: str | None = Field(default=None, description="动作下发前观察到的 Android Activity 名称。")
+    activity_after: str | None = Field(default=None, description="动作下发后首次采集到的 Android Activity 名称。")
 
 
 class Verification(BaseModel):
