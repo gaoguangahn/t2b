@@ -29,27 +29,34 @@ extra_body = {}
 凭据可以通过 `api_key` 直接填在本地配置，或使用 `api_key_env` 指向环境变量。公司模型可用 `employee_no` 或 `employee_no_env` 提供对应请求头。直接运行和 PM2 都使用 INI 中的端口。
 
 ```powershell
-uv sync --locked
-uv run atestservice
+uv venv
+uv pip install -e .
+uv run --no-sync atestservice
 ```
 
-## 安装 Skill 并试用
+## 构建和分发 Skill
 
-使用 Codex 时，可在项目根目录将 Skill 安装到 `.agents/skills/`。
+Git 仓库保存 Skill 和桥接源码。服务端、客户端源码和打包共用仓库根目录的 `.venv`，依赖由 `pyproject.toml` 声明。在有 uv 和可用依赖源的 Windows x64 构建机上，从仓库根目录执行以下命令。已有 `.venv` 时跳过 `uv venv`。把示例 HTTPS 地址换成公司环境可访问的服务根地址。
 
 ```powershell
-$skillDir = '.agents/skills/mobile-case-script'
-New-Item -ItemType Directory -Force -Path $skillDir | Out-Null
-Copy-Item -LiteralPath 'skills/mobile-case-script/SKILL.md',
-    'skills/mobile-case-script/references',
-    'skills/mobile-case-script/scripts' -Destination $skillDir -Recurse -Force
+uv venv
+uv pip install -e . --group dev --group bridge-build
+uv run --no-sync python tools/device-bridge/build_release.py --server 'https://example.com/casetool'
 ```
 
-服务启动后，连接已授权 USB 调试的手机，然后在 Codex 输入：
+如果根目录环境已经装好服务端，只需用 `uv pip install --group bridge-build` 补齐打包依赖。
 
-> `$mobile-case-script` 把“打开蓝牙，验证已开启，然后关闭蓝牙”实现成性能动态模型用例。
+`--server` 将地址写入 EXE 同目录的 `server.txt`。Nginx 对外使用 `/casetool` 时保留该前缀，桥接工具会拼接接口路径。鉴权 token 由用户环境单独提供。
 
-Skill 用自带的 `scripts/explore.ps1` 启动桥接并获取轨迹，无需在 Codex 注册 MCP。首次探索会在 Skill 内创建 `.device-bridge/venv`。更新时可以重复复制并保留这个目录。首次连接需要 ADB，以及 Python 3.11+ 或 uv。[Windows 设备连接](skills/mobile-case-script/references/device.md)
+本地调试桥接时，用同一个环境运行 `uv run --no-sync python tools/device-bridge/explore.py explore --steps-file case.json`。这些命令直接使用已安装的环境，无需生成锁文件。构建中间文件和发布目录由 Git 忽略。
+
+### 发给使用者
+
+直接发送构建生成的整个 **`dist/mobile-case-script/`**。目录内有 `SKILL.md`、`references/` 和 `bin/atest-bridge/`，请保留完整的 `bin/atest-bridge/`，包括 `_internal/`。如果传输渠道只接受单文件，可以自行将这一目录压缩后发送。
+
+使用者把完整的 `mobile-case-script` 目录放到项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code）。真机探索时接上已授权 USB 调试的手机，并确认本机能访问探索服务。用户端无需安装 Python、uv 或桥接依赖。[Windows 设备连接](skills/mobile-case-script/references/device.md)
+
+在 Codex 可用 `$mobile-case-script` 调用，在 Claude Code 可用 `/mobile-case-script` 调用。纯写脚本也可以直接使用源码目录 `skills/mobile-case-script/` 中的说明和规范。
 
 ## 直接调用探索接口
 
@@ -71,7 +78,8 @@ Skill 用自带的 `scripts/explore.ps1` 启动桥接并获取轨迹，无需在
 ## 测试
 
 ```powershell
-uv run python -m unittest discover -s tests
+uv pip install -e . --group dev
+uv run --no-sync python -m unittest discover -s tests
 ```
 
 `docs/` 保留旧流程的设计记录。当前使用方式以本 README 和 Skill 文档为准。

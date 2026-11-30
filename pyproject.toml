@@ -21,6 +21,14 @@ atestservice = "atestservice.main:main"
 dev = [
     "uiautomator2>=3.0.0",
 ]
+bridge-build = [
+    "adbutils>=2.12.0",
+    "httpx>=0.28.1",
+    "pillow>=12.3.0",
+    "pyinstaller>=6.22.3; sys_platform == 'win32'",
+    "uiautomator2>=3.7.0",
+    "websockets>=16.1.1",
+]
 llm-local = [
     "opencv-python>=4.8.0",
     "numpy>=1.26.0",

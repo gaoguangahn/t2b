@@ -1,4 +1,4 @@
-"""操作已选定的一台 Android 手机，输出插件协议约定的像素、控件和回执。"""
+"""操作已选定的一台 Android 手机，按桥接协议返回像素、控件和执行回执。"""
 import base64
 import io
 import threading

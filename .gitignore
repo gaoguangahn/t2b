@@ -12,6 +12,7 @@ __pycache__/
 .venv/
 .uv-cache/
 .uv-python/
+/uv.lock
 venv/
 .device-bridge/
 env/
