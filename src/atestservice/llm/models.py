@@ -1,22 +1,10 @@
 """从服务端 config.ini 读取探索模型。"""
 import json
-import os
-from configparser import SectionProxy
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from atestservice.config import CONFIG_PATH, read_config
 from atestservice.llm.types import LLMCapabilities, LLMModelConfig
-
-
-def _credential(section: SectionProxy, key: str) -> str:
-    variable = section.get(f"{key}_env", "").strip()
-    if variable:
-        value = os.environ.get(variable, "").strip()
-        if not value:
-            raise ValueError(f"模型 {section.name} 缺少环境变量 {variable}")
-        return value
-    return section.get(key, "").strip()
 
 
 def get_llm_model_config(
@@ -38,11 +26,11 @@ def get_llm_model_config(
         raise ValueError(f"模型 {name} 的 extra_body 必须是有效 JSON 对象") from None
     if not isinstance(extra, dict):
         raise ValueError(f"模型 {name} 的 extra_body 必须是 JSON 对象")
-    employee_no = _credential(section, "employee_no")
+    employee_no = section.get("employee_no", "").strip()
     return LLMModelConfig(
         base_url=base_url,
         model=model,
-        api_key=_credential(section, "api_key") or "EMPTY",
+        api_key=section.get("api_key", "").strip() or "EMPTY",
         default_headers={"x-cm-employee-no": employee_no} if employee_no else {},
         extra_body=extra,
         capabilities=LLMCapabilities(

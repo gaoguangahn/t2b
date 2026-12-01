@@ -20,13 +20,14 @@ default = exploration-model
 [exploration-model]
 base_url = https://example.com/v1
 model = model-name
-api_key_env = ATEST_MODEL_API_KEY
+api_key = YOUR_MODEL_API_KEY
+employee_no =
 supports_tool_calling = true
 supports_vision = true
 extra_body = {}
 ```
 
-凭据可以通过 `api_key` 直接填在本地配置，或使用 `api_key_env` 指向环境变量。公司模型可用 `employee_no` 或 `employee_no_env` 提供对应请求头。直接运行和 PM2 都使用 INI 中的端口。
+模型凭据在服务端 INI 的模型段填写。`api_key` 填实际密钥，公司模型需要工号时在 `employee_no` 填实际工号，对应请求头 `x-cm-employee-no`。MCP 调用由服务端读取这些字段。若启用了 `[auth] token`，客户端通过 `ATEST_BRIDGE_TOKEN` 提供探索服务的访问凭据。直接运行和 PM2 都使用 INI 中的端口。
 
 ```powershell
 uv venv

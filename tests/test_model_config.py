@@ -23,13 +23,15 @@ extra_body = {"chat_template_kwargs": {"enable_thinking": false}}
 [company]
 base_url = https://example.test/v1
 model = company
-api_key_env = TEST_MODEL_KEY
-employee_no_env = TEST_EMPLOYEE
+api_key = KEY
+employee_no = 001
+api_key_env = OLD_MODEL_KEY
+employee_no_env = OLD_EMPLOYEE_NO
 """
         with patch("builtins.open", mock_open(read_data=config)):
             settings = load_settings()
             model = get_llm_model_config()
-            with patch.dict("os.environ", {"TEST_MODEL_KEY": "KEY", "TEST_EMPLOYEE": "001"}):
+            with patch.dict("os.environ", {"OLD_MODEL_KEY": "OLD_KEY", "OLD_EMPLOYEE_NO": "999"}):
                 company = get_llm_model_config("company")
         self.assertEqual((settings.host, settings.port, settings.auth_token), ("0.0.0.0", 9191, "test-token"))
         self.assertEqual(model.model, "qwen")
