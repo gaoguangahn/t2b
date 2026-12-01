@@ -96,7 +96,8 @@ def resolve_action(tool, page: Observation):
                 raise ValueError("坐标点击需先取得当前页面截图")
             point = tool.point
             args = {"point": [point.x, point.y]}
-        return Action(tool=tool.gesture, args=args, reason=tool.reason), point
+        click_point = (point.x, point.y) if tool.element is not None else None
+        return Action(tool=tool.gesture, args=args, reason=tool.reason, click_point=click_point), point
     args = tool.model_dump(exclude={"reason"}, exclude_none=True)
     name = args.pop("action") if isinstance(tool, SystemAction) else DEVICE_NAMES[type(tool)]
     action = ResolvedAction(action=name, args=args)

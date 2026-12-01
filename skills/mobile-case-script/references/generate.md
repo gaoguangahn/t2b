@@ -14,7 +14,9 @@
 
 ## 将选定路径写成脚本
 
-点击沿用 `args` 中可用的 `text`、`description`、`resourceId` 或 `point`。坐标点和手势的各轴范围为 0～1000，按目标 API 换算一次。用 `repeat` 包装成功路径，保留连续滑动的 `times` 和 `interval`。动态标题等现场值须符合用户选取对象的原意。
+点击优先沿用 `args` 中稳定的 `text`、`description` 或 `resourceId`。若定位含会变化的现场值（如实时计数），并且用例目标和页面布局支持按固定区域点击，可改用同一动作的 `click_point`。原本按坐标点击的动作直接读取 `args.point`。生成时每次点击选一种定位方式。控件和位置都可能随运行变化时，指出需要补可靠定位。坐标点和手势的各轴范围为 0～1000，按目标 API 换算一次。
+
+用 `repeat` 包装成功路径，保留连续滑动的 `times` 和 `interval`。
 
 `verify` 所在位置就是采集验证证据的位置。对照原文核对验证的数量和先后。缺少证据、实际接口或观察结果有歧义时，在交付中标出待完善项。
 
@@ -24,6 +26,7 @@
 
 - 顶层 `run_id` 用于标识这次探索，`status` 是 `completed` 或 `blocked`，`steps` 按探索顺序给出已尝试的目标块。目标块的 `description` 是一轮的目标，`repeat` 是脚本中的总轮数，`status` 和 `reason` 说明该块的完成情况或阻塞原因。`trace` 是一轮中的有序动作和验证。
 - `action.tool` 是执行的动作，`args` 是供脚本回放的参数，`reason` 记录动作目的，遇到遮挡等情况时也记录现场和处理方式。按控件点击时，`args` 保留控件定位。`execution_status` 是设备回执，`succeeded` 表示命令已执行，`failed` 表示失败，`unknown` 表示结果未知。
+- `action.click_point` 是按控件点击时使用的归一化中心点 `[x, y]`，可作为生成脚本时的备用位置。从截图直接点击的坐标仍在 `args.point`。旧轨迹可能没有 `click_point`，以已有证据生成。
 - `action.outcome` 是设备反馈或观察到的变化，例如 `checked: True → False`。`completed_count` 是设备报告的实际完成次数，`args.times` 是请求的次数。`null` 表示没有这项反馈。
 - `action.activity_before` 和 `activity_after` 分别是下发前和下发后首次观察到的 Android Activity 名称。两者均有值且不同时，可确认观察到了 Activity 切换。任一项为 `null` 时，切换情况未知。需要等待页面跳转时，可结合目标框架 API 和用例意图使用 `activity_after`；同一 Activity 内仍可能发生 UI 变化。
 - `verify.expected` 是用户期望，`selector` 是控件定位，`observed` 是当时读到的属性，`info` 和 `reason` 解释证据及其关系。断言预期来自 `expected`，现场值用于选定位和属性。

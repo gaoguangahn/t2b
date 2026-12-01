@@ -17,6 +17,9 @@ class Action(BaseModel):
     tool: str
     args: dict[str, Any]
     reason: str
+    click_point: tuple[int, int] | None = Field(
+        default=None, description="按控件点击时用于执行的归一化中心点 [x, y]，每轴范围为 0～1000。",
+    )
     execution_status: Literal["succeeded", "failed", "unknown"] = Field(
         default="unknown", description="设备命令的执行回执。业务效果还需结合现场证据判断。",
     )

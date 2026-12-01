@@ -114,6 +114,8 @@ class ExploreCaseMcpTests(unittest.TestCase):
         self.assertEqual([item["type"] for item in step["trace"]], ["action", "verify", "action"])
         self.assertEqual(step["trace"][0]["args"], {"resourceId": "app:id/switch"})
         first, _, last = step["trace"]
+        self.assertEqual(first["click_point"], [750, 375])
+        self.assertEqual(last["click_point"], [750, 375])
         self.assertEqual((first["activity_before"], first["activity_after"]), ("Settings", "BluetoothSettings"))
         self.assertEqual((last["activity_before"], last["activity_after"]), ("BluetoothSettings", "Settings"))
         self.assertNotIn("activity_changed", first)
@@ -130,7 +132,9 @@ class ExploreCaseMcpTests(unittest.TestCase):
         result, commands, _ = self.run_case(model)
         self.assertEqual(result["status"], "completed")
         self.assertEqual(commands[commands.index("screenshot") + 1], "click")
-        self.assertEqual(result["steps"][0]["trace"][0]["args"], {"point": [700, 300]})
+        action = result["steps"][0]["trace"][0]
+        self.assertEqual(action["args"], {"point": [700, 300]})
+        self.assertIsNone(action.get("click_point"))
         self.assertEqual(model.summary_count, 1)
 
     def test_unknown_action_returns_partial_trace(self):
