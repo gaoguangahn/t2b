@@ -1,11 +1,13 @@
 """操作已选定的一台 Android 手机，按桥接协议返回像素、控件和执行回执。"""
 import base64
 import io
+import re
 import threading
 from uuid import uuid4
 import xml.etree.ElementTree as ET
 
 import uiautomator2 as u2
+from uiautomator2.exceptions import AdbShellError
 
 
 def elements(xml):
@@ -33,12 +35,32 @@ class AndroidDevice:
         self.stopped = threading.Event()
         self._snapshot: tuple[str, bytes | None] | None = None
 
+    def foreground_activity(self) -> tuple[str | None, str | None]:
+        """从各显示屏的焦点窗口读取前台应用；无法确认时不使用历史任务。"""
+        try:
+            result = self.device.shell(["dumpsys", "window", "displays"], timeout=3)
+        except AdbShellError:
+            return None, None
+        if result.exit_code != 0:
+            return None, None
+
+        # 跳过无焦点的屏；多个屏的焦点不一致时，不猜哪个应用在前台。
+        windows = set(re.findall(r"^[ \t]*mCurrentFocus=Window\{[^}\r\n]*[ \t]([^\s}]+)\}[ \t]*\r?$",
+                                 result.output, re.MULTILINE))
+        if len(windows) != 1:
+            return None, None
+        match = re.fullmatch(r"([\w.]+)/([\w.$]+)", windows.pop())
+        if not match:
+            return None, None  # 通知栏等系统窗口可能没有 Activity 组件名。
+        package, activity = match.groups()
+        return package, package + activity if activity.startswith(".") else activity
+
     def observe(self, *, capture_image: bool):
         # 每轮在本地连续读取，图片只保留当前这一份，按需编码传输。
         self._snapshot = None
         d = self.device
         width, height = d.window_size()
-        app = d.app_current()
+        package, activity = self.foreground_activity()
         controls = elements(d.dump_hierarchy(compressed=True))
         image = None
         if capture_image:
@@ -50,7 +72,7 @@ class AndroidDevice:
         snapshot_id = uuid4().hex
         self._snapshot = snapshot_id, image
         return {"snapshot_id": snapshot_id, "width": width, "height": height,
-                "package_name": app["package"], "activity_name": app["activity"], "elements": controls}
+                "package_name": package, "activity_name": activity, "elements": controls}
 
     def snapshot_image(self, snapshot_id: str):
         current = self._snapshot
@@ -86,10 +108,12 @@ class AndroidDevice:
         elif action == "start_app":
             self.start_app(args["app_name"])
         elif action == "stop_app":
-            pkg = d.app_current()["package"]
+            pkg, _ = self.foreground_activity()
+            if not pkg:
+                raise ValueError("当前没有可停止的前台应用")
             home = d.shell(["cmd", "package", "resolve-activity", "--brief", "-a",
                             "android.intent.action.MAIN", "-c", "android.intent.category.HOME"]).output
-            if not pkg or any(line.startswith(pkg + "/") for line in home.splitlines()):
+            if any(line.startswith(pkg + "/") for line in home.splitlines()):
                 raise ValueError("当前没有可停止的前台应用")
             d.app_stop(pkg)
         elif action in ("back", "home", "open_multitask"):
