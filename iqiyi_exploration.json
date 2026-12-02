@@ -1,0 +1,564 @@
+{
+  "run_id": "ex_955fe4e00e244700b84456ac292d4576",
+  "status": "completed",
+  "steps": [
+    {
+      "description": "打开爱奇艺。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "点击桌面爱奇艺图标启动，关闭“有新版本更新啦”升级弹窗（暂不升级）后进入爱奇艺首页，可见搜索框、频道栏与底部“免费/会员/我的”导航，主页已正常加载",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "description": "爱奇艺"
+          },
+          "reason": "点击桌面上的爱奇艺图标启动应用",
+          "click_point": [
+            616,
+            379
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": ".qysplashscreen.hotlaunch.HotSplashScreenActivity"
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 5.0
+          },
+          "reason": "等待开屏广告结束并进入首页",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 5.0 seconds",
+          "completed_count": null,
+          "activity_before": ".qysplashscreen.hotlaunch.HotSplashScreenActivity",
+          "activity_after": ".WelcomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "com.qiyi.video:id/cancel_btn"
+          },
+          "reason": "出现“有新版本更新啦”升级弹窗，点“暂不升级”关闭进入首页",
+          "click_point": [
+            312,
+            721
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": ".WelcomeActivity"
+        },
+        {
+          "type": "verify",
+          "expected": "爱奇艺首页显示，底部导航有免费、会员、我的",
+          "info": "已进入 com.qiyi.video 首页，可见搜索框、频道栏（关注/电视剧/两京）、推荐视频卡片，底部导航“免费/会员/我的”，候选 4.e12、4.e15、4.e18、4.e20",
+          "reason": "确认爱奇艺已启动并进入首页",
+          "selector": {
+            "text": "我的"
+          },
+          "observed": {
+            "text": "我的",
+            "checked": false,
+            "checkable": false,
+            "selected": false,
+            "enabled": true,
+            "clickable": false
+          }
+        }
+      ]
+    },
+    {
+      "description": "进入电视剧tab，上滑3次浏览，间隔3秒。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "已在爱奇艺顶部将“电视剧”tab设为选中（selected:true），进入电视剧频道后上滑3次、每次间隔3秒，最新页面已滚动到“99部新片⋅敬请期待”新片预告区，浏览正常无遮挡。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "text": "电视剧"
+          },
+          "reason": "点击顶部“电视剧”tab进入电视剧频道",
+          "click_point": [
+            242,
+            122
+          ],
+          "execution_status": "succeeded",
+          "outcome": "checked: False → False",
+          "completed_count": null,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": ".WelcomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 1
+          },
+          "reason": "电视剧频道内上滑浏览第1次",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": ".WelcomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 3.0
+          },
+          "reason": "按目标要求上滑间隔3秒",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 3.0 seconds",
+          "completed_count": null,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": ".WelcomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 1
+          },
+          "reason": "电视剧频道内上滑浏览第2次",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": ".WelcomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 3.0
+          },
+          "reason": "按目标要求上滑间隔3秒",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 3.0 seconds",
+          "completed_count": null,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": ".WelcomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 1
+          },
+          "reason": "电视剧频道内上滑浏览第3次",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": ".WelcomeActivity"
+        }
+      ]
+    },
+    {
+      "description": "搜索小舍得，点击观看10秒后返回搜索结果页。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "搜索并提交“小舍得”后，主剧集“立即播放”及速看版“立即播放”均跳VIP收银台（已按系统返回退出）；改点速看版海报成功进入PlayerActivity播放，进度由00:01推进至00:13（约10秒）已记录验证；再按系统返回位置为PhoneSearchActivity，搜索框仍为“小舍得”，已回到搜索结果页。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "description": "搜索框 生万物 (飞天奖)"
+          },
+          "reason": "点击搜索框进入搜索页",
+          "click_point": [
+            442,
+            73
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "text": "生万物"
+          },
+          "reason": "点击输入框聚焦以输入搜索词",
+          "click_point": [
+            215,
+            80
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "input_text",
+          "args": {
+            "text": "小舍得"
+          },
+          "reason": "输入搜索关键词“小舍得”",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "com.qiyi.video:id/btn_search"
+          },
+          "reason": "点击搜索按钮提交搜索",
+          "click_point": [
+            846,
+            130
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "point": [
+              298,
+              436
+            ]
+          },
+          "reason": "点击小舍得词条电视剧《小舍得》的“立即播放”按钮开始观看",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "com.iqiyi.vipcashier.activity.PhonePayActivity"
+        },
+        {
+          "type": "action",
+          "tool": "back",
+          "args": {},
+          "reason": "出现VIP收银台“新用户专属优惠”弹窗，按系统返回退出该页",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.iqiyi.vipcashier.activity.PhonePayActivity",
+          "activity_after": "com.iqiyi.vipcashier.activity.PhonePayActivity"
+        },
+        {
+          "type": "action",
+          "tool": "back",
+          "args": {},
+          "reason": "弹窗关闭后仍在收银台页，再按系统返回退出回收银台",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.iqiyi.vipcashier.activity.PhonePayActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "com.qiyi.video:id/button_0"
+          },
+          "reason": "点击《小舍得·高光速看版》的“立即播放”，该版本为免费，可正常进入播放",
+          "click_point": [
+            850,
+            444
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "com.iqiyi.vipcashier.activity.PhonePayActivity"
+        },
+        {
+          "type": "action",
+          "tool": "back",
+          "args": {},
+          "reason": "点击免费速看版仍跳转VIP收银台，按系统返回退出收银台回到搜索结果页",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.iqiyi.vipcashier.activity.PhonePayActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 1
+          },
+          "reason": "返回搜索结果页后点击了“立即播放”仍进入VIP收银台，先在结果页上滑查看更多《小舍得》结果，尝试找到可直接播放的条目",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "com.qiyi.video:id/poster"
+          },
+          "reason": "尝试点击《小舍得》速看版海报进入详情页，寻找非VIP剧集播放",
+          "click_point": [
+            211,
+            234
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.iqiyi.video.activity.PlayerActivity"
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 10.0
+          },
+          "reason": "已进入《小舍得·高光速看版》播放页，等待10秒观看后返回搜索结果页",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 10.0 seconds",
+          "completed_count": null,
+          "activity_before": "org.iqiyi.video.activity.PlayerActivity",
+          "activity_after": "org.iqiyi.video.activity.PlayerActivity"
+        },
+        {
+          "type": "verify",
+          "expected": "播放《小舍得》内容超过10秒",
+          "info": "当前处于PlayerActivity播放页，标题显示“小舍得·高光速看版”，应约10秒后播放进度由00:01推进至00:13（候选14.e31），说明视频确实在播放",
+          "reason": "确认已在播放页观看了约10秒以上",
+          "selector": {
+            "text": "00:13"
+          },
+          "observed": {
+            "text": "00:13",
+            "checked": false,
+            "checkable": false,
+            "selected": false,
+            "enabled": true,
+            "clickable": false
+          }
+        },
+        {
+          "type": "action",
+          "tool": "back",
+          "args": {},
+          "reason": "观看满10秒后按系统返回，回到搜索结果页",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "org.iqiyi.video.activity.PlayerActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "verify",
+          "expected": "返回爱奇艺搜索结果页，搜索词为“小舍得”",
+          "info": "当前activity为org.qiyi.android.search.view.PhoneSearchActivity，搜索框内容为“小舍得”（候选15.e44），页面显示相关短视频列表等搜索结果",
+          "reason": "确认已返回搜索结果页",
+          "selector": {
+            "text": "小舍得"
+          },
+          "observed": {
+            "text": "小舍得",
+            "checked": false,
+            "checkable": false,
+            "selected": false,
+            "enabled": true,
+            "clickable": true
+          }
+        }
+      ]
+    },
+    {
+      "description": "切换到搜索结果页的短视频tab，上滑浏览3次，间隔2秒。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "已在搜索结果页点击“短视频”tab（选中状态为true），随后上滑浏览3次，每次之间等待2秒；最新页面仍为短视频结果流，内容已更新为“田雨岚和南俪饭桌上互怼”“二刷《小舍得》…”等新条目。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "text": "短视频"
+          },
+          "reason": "切换到搜索结果页的短视频tab",
+          "click_point": [
+            581,
+            129
+          ],
+          "execution_status": "succeeded",
+          "outcome": "checked: False → True",
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 1
+          },
+          "reason": "短视频tab内上滑浏览第一次",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 2.0
+          },
+          "reason": "按要求间隔2秒后继续浏览",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 2.0 seconds",
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 1
+          },
+          "reason": "短视频tab内上滑浏览第二次",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 2.0
+          },
+          "reason": "按要求间隔2秒后继续浏览",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 2.0 seconds",
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 1
+          },
+          "reason": "短视频tab内上滑浏览第三次",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        }
+      ]
+    },
+    {
+      "description": "返回应用首页，然后返回系统桌面。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "两次点击搜索页返回后回到爱奇艺首页（WelcomeActivity，底部“首页”选中），随后执行Home操作，当前已在系统桌面（com.hihonor.android.launcher UniHomeLauncher），目标完成。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "com.qiyi.video:id/icon_back"
+          },
+          "reason": "点击搜索页左上角返回按钮，先退出搜索结果页返回首页",
+          "click_point": [
+            64,
+            75
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": "org.qiyi.android.search.view.PhoneSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "com.qiyi.video:id/icon_back"
+          },
+          "reason": "当前是搜索输入页，再次点左上角返回按钮，退出搜索页回到首页",
+          "click_point": [
+            86,
+            79
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "org.qiyi.android.search.view.PhoneSearchActivity",
+          "activity_after": ".WelcomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "home",
+          "args": {},
+          "reason": "已回到爱奇艺首页（底部“首页”选中），按返回键返回系统桌面",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": ".WelcomeActivity",
+          "activity_after": ".unihome.UniHomeLauncher"
+        }
+      ]
+    }
+  ]
+}

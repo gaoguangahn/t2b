@@ -1,6 +1,7 @@
 """从 MCP 和桥接 WebSocket 验证探索能力，模型与手机使用可控替身。"""
 import asyncio
 import base64
+import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
@@ -16,12 +17,15 @@ HEADERS = {"Authorization": "Bearer test", "Accept": "application/json, text/eve
 
 
 class ScriptedModel:
-    def __init__(self, turns):
-        self.config = SimpleNamespace(capabilities=SimpleNamespace(supports_vision=True))
+    def __init__(self, turns, *, supports_vision=True):
+        self.config = SimpleNamespace(capabilities=SimpleNamespace(supports_vision=supports_vision))
         self.turns = iter(turns)
         self.summary_count = 0
 
     async def invoke_tool_message(self, messages, tools, *, options):
+        tool_names = {tool.__name__ for tool in tools}
+        assert "Observe" not in tool_names and "Picture" not in tool_names
+        assert ("ShowScreenshot" in tool_names) == self.config.capabilities.supports_vision
         name, args = next(self.turns)
         if name == "Tap" and "point" in args:
             assert "image_url" in str(messages[-1])
@@ -37,9 +41,12 @@ class ScriptedModel:
 
 
 class ExploreCaseMcpTests(unittest.TestCase):
-    def run_case(self, model, *, repeat=1, unknown=False, disconnect_on=None, checked_activity="Settings"):
+    def run_case(self, model, *, repeat=1, unknown=False, disconnect_on=None, checked_activity="Settings",
+                 description="在蓝牙页打开、记录验证，然后关闭。", extra_elements=()):
         commands, events = [], []
         checked = False
+        snapshot_number = 0
+        cached_image = None
         with ThreadPoolExecutor(max_workers=1) as pool:
             app = create_device_app(ServerSettings(auth_token="test"),
                                     model_factory=lambda: model)
@@ -47,7 +54,7 @@ class ExploreCaseMcpTests(unittest.TestCase):
                 with client.websocket_connect("/ws/device", headers=HEADERS) as plugin:
                     plugin.send_json({"type": "register", "device_id": "fake"})
                     self.assertEqual(plugin.receive_json()["type"], "hello")
-                    arguments = {"steps": [{"description": "在蓝牙页打开、记录验证，然后关闭。", "repeat": repeat}]}
+                    arguments = {"steps": [{"description": description, "repeat": repeat}]}
                     request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                                "params": {"name": "explore_case", "arguments": arguments}}
                     running = pool.submit(client.post, "/mcp/", headers=HEADERS, json=request)
@@ -65,24 +72,31 @@ class ExploreCaseMcpTests(unittest.TestCase):
                             if action == disconnect_on == "click":
                                 plugin.close(code=1001, reason="Android device disconnected")
                                 break
-                            if action == "device.status":
+                            if action == "device.observe":
+                                snapshot_number += 1
+                                snapshot_id = f"snapshot_{snapshot_number}"
+                                self.assertEqual(params["capture_image"], model.config.capabilities.supports_vision)
+                                cached_image = (base64.b64encode(snapshot_id.encode()).decode()
+                                                if params["capture_image"] else None)
                                 data = {"width": 100, "height": 200,
-                                        "activity_name": checked_activity if checked else "Settings"}
-                            elif action == "page_elements":
-                                data = {"elements": [
+                                        "activity_name": checked_activity if checked else "Settings",
+                                        "snapshot_id": snapshot_id, "elements": [
                                     {"resourceId": "app:id/switch", "text": "蓝牙", "bounds": [50, 50, 100, 100],
                                      "clickable": True, "checkable": True, "checked": checked},
                                     {"text": "蓝牙", "bounds": [5, 5, 20, 20]},
+                                    *extra_elements,
                                 ]}
-                            elif action == "screenshot":
-                                data = {"image": base64.b64encode(b"fake jpeg").decode()}
+                            elif action == "device.snapshot_image":
+                                self.assertEqual(params, {"snapshot_id": snapshot_id})
+                                self.assertIsNotNone(cached_image)
+                                data = {"image": cached_image}
                             else:
                                 self.assertEqual(action, "click")
                                 checked = not checked
                                 data = {"execution_status": "unknown"} if unknown else {}
                             plugin.send_json({"type": "command_result", "command_id": message["command_id"],
                                               "success": True, "data": data})
-                            if action == disconnect_on == "page_elements":
+                            if action == disconnect_on == "device.observe":
                                 plugin.close(code=1001, reason="Android device disconnected")
                                 break
                         response = running.result(timeout=10)
@@ -109,8 +123,7 @@ class ExploreCaseMcpTests(unittest.TestCase):
         step = result["steps"][0]
         self.assertEqual(step["repeat"], 3)
         self.assertEqual(step["reason"], "蓝牙开关已回到关闭状态")
-        self.assertEqual(commands.count("click"), 2)
-        self.assertNotIn("screenshot", commands)
+        self.assertEqual(commands, ["device.observe", "click", "device.observe", "click", "device.observe"])
         self.assertEqual([item["type"] for item in step["trace"]], ["action", "verify", "action"])
         self.assertEqual(step["trace"][0]["args"], {"resourceId": "app:id/switch"})
         first, _, last = step["trace"]
@@ -122,20 +135,74 @@ class ExploreCaseMcpTests(unittest.TestCase):
         self.assertTrue(step["trace"][1]["observed"]["checked"])
         self.assertEqual([e["type"] for e in events].count("run_finished"), 1)
 
+    def test_target_label_surfaces_clickable_parent_without_using_duplicate_text(self):
+        case = self
+
+        class GalleryModel(ScriptedModel):
+            async def invoke_tool_message(self, messages, tools, *, options):
+                if messages[-1]["role"] == "user":
+                    controls = json.loads(messages[-1]["content"])["controls"]
+                    case.assertEqual(len(controls), 40)
+                    case.assertEqual([item["id"] for item in controls[:2]], ["1.e47", "1.e50"])
+                    case.assertEqual(controls[0]["child_labels"], ["所有照片"])
+                    case.assertNotIn("text", controls[0])
+                    case.assertTrue(any(item.get("description") == "返回" for item in controls))
+                    case.assertFalse(any(item.get("text") == "所有照片" for item in controls))
+                return await super().invoke_tool_message(messages, tools, options=options)
+
+        model = GalleryModel([
+            ("Tap", {"gesture": "click", "element": "1.e47"}),
+            ("CompleteStep", {"reason": "已点击所有照片"}),
+        ])
+        bounds = [10, 20, 80, 40]
+        extra_elements = [
+            {"description": "返回", "clickable": True, "bounds": bounds},
+            *[{"resourceId": f"app:id/row{n}", "clickable": True, "bounds": bounds} for n in range(44)],
+            {"resourceId": "app:id/album", "clickable": True, "bounds": bounds, "node_path": [0, 0]},
+            {"text": "所有照片", "bounds": bounds, "node_path": [0, 0, 0]},
+            {"text": "所有照片", "bounds": bounds, "node_path": [0, 1]},
+            {"text": "相机", "bounds": bounds, "node_path": [0, 2]},
+        ]
+        result, commands, _ = self.run_case(model, description="打开所有照片，再找相机。",
+                                            extra_elements=extra_elements)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(commands, ["device.observe", "click", "device.observe"])
+        self.assertEqual(result["steps"][0]["trace"][0]["args"], {"resourceId": "app:id/album"})
+
     def test_screenshot_on_tenth_turn_is_used_before_compaction(self):
         model = ScriptedModel([
-            *[("Observe", {})] * 9,
-            ("Picture", {}),
+            *[("Wait", {"duration": 0.001})] * 9,
+            ("ShowScreenshot", {}),
             ("Tap", {"gesture": "click", "point": {"x": 700, "y": 300}}),
             ("CompleteStep", {}),
         ])
         result, commands, _ = self.run_case(model)
         self.assertEqual(result["status"], "completed")
-        self.assertEqual(commands[commands.index("screenshot") + 1], "click")
-        action = result["steps"][0]["trace"][0]
+        self.assertEqual(commands, ["device.observe"] * 10 + ["device.snapshot_image", "click", "device.observe"])
+        action = result["steps"][0]["trace"][-1]
         self.assertEqual(action["args"], {"point": [700, 300]})
         self.assertIsNone(action.get("click_point"))
         self.assertEqual(model.summary_count, 1)
+
+    def test_show_screenshot_only_once_per_snapshot(self):
+        model = ScriptedModel([
+            ("ShowScreenshot", {}),
+            ("ShowScreenshot", {}),
+            ("Tap", {"gesture": "click", "element": "1.e0"}),
+            ("ShowScreenshot", {}),
+            ("CompleteStep", {}),
+        ])
+        result, commands, _ = self.run_case(model)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(commands, ["device.observe", "device.snapshot_image", "click",
+                                    "device.observe", "device.snapshot_image"])
+        self.assertEqual(len(result["steps"][0]["trace"]), 1)
+
+    def test_text_only_model_does_not_request_image_capture(self):
+        model = ScriptedModel([("CompleteStep", {})], supports_vision=False)
+        result, commands, _ = self.run_case(model)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(commands, ["device.observe"])
 
     def test_unknown_action_returns_partial_trace(self):
         model = ScriptedModel([("Tap", {"gesture": "click", "element": "1.e0"})])
@@ -159,7 +226,7 @@ class ExploreCaseMcpTests(unittest.TestCase):
             async def invoke_tool_message(self, messages, tools, *, options):
                 await asyncio.sleep(30)
 
-        result, commands, _ = self.run_case(WaitingModel([]), disconnect_on="page_elements")
+        result, commands, _ = self.run_case(WaitingModel([]), disconnect_on="device.observe")
         self.assertEqual(result["status"], "blocked")
         self.assertEqual(result["steps"][0]["reason"], "Android 手机已断开")
-        self.assertEqual(commands, ["device.status", "page_elements"])
+        self.assertEqual(commands, ["device.observe"])

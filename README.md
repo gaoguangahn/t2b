@@ -35,6 +35,8 @@ uv pip install -e .
 uv run --no-sync atestservice
 ```
 
+排查控件选择时，可在 `config.ini` 的 `[server]` 段加 `exploration_debug = true` 并重启服务。日志会按快照记录候选名单、所选控件及点击的归一化坐标；排查结束后可关闭。
+
 ## 构建和分发 Skill
 
 Git 仓库保存 Skill 和桥接源码。服务端、客户端源码和打包共用仓库根目录的 `.venv`，依赖由 `pyproject.toml` 声明。在有 uv 和可用依赖源的 Windows x64 构建机上，从仓库根目录执行以下命令。已有 `.venv` 时跳过 `uv venv`。把示例 HTTPS 地址换成公司环境可访问的服务根地址。
@@ -73,6 +75,8 @@ uv run --no-sync python tools/device-bridge/build_release.py --server 'https://e
 ```
 
 每个目标块在手机上探索一轮。`repeat` 由 agent 写入生成的脚本。返回的 `trace` 按顺序包含 `action` 和 `verify`，坐标单位是屏幕各轴的 0～1000。设备断开后，结果包含已记录的轨迹和阻塞原因。截图和控件树只在探索期间使用，由 Skill 根据返回的轨迹生成脚本。
+
+目标块开始时，以及设备动作和等待结束后，桥接会自动采集页面快照。支持视觉的模型需要看图时，才从桥接读取同一份快照中的缓存截图。部署新版探索服务时，请重新打包并替换客户端的桥接 EXE。
 
 动作结果、完成次数和 Activity 等字段见 [探索结果字段](skills/mobile-case-script/references/generate.md#探索结果字段)。
 

@@ -52,16 +52,12 @@ class SystemAction(Decision):
 
 
 class Wait(Decision):
-    """按用例要求等待指定秒数。"""
+    """等待指定秒数，结束后自动采集新快照。适用于用例要求等待或当前页面仍在加载。"""
     duration: float = Field(gt=0)
 
 
-class Picture(Decision):
-    """为当前候选补截图。"""
-
-
-class Observe(Decision):
-    """重新采集当前页面的控件，上一批编号失效。"""
+class ShowScreenshot(Decision):
+    """查看最近一次自动观察已经采集的截图，候选控件编号保持不变。"""
 
 
 class Verify(Decision):
@@ -80,7 +76,7 @@ class Blocked(Decision):
 
 
 TOOLS = {tool.__name__: tool for tool in
-         (Tap, Swipe, Drag, InputText, StartApp, SystemAction, Wait, Picture, Observe, Verify, CompleteStep, Blocked)}
+         (Tap, Swipe, Drag, InputText, StartApp, SystemAction, Wait, ShowScreenshot, Verify, CompleteStep, Blocked)}
 DEVICE_NAMES = {Swipe: "swipe", Drag: "drag", InputText: "input_text", StartApp: "start_app", Wait: "wait"}
 
 

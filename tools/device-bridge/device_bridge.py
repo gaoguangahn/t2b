@@ -92,7 +92,7 @@ async def explore_with_device(url, requested_serial, headers, submit):
         async with connect(url, additional_headers=headers, open_timeout=10) as ws:
             await ws.send(json.dumps({"type": "register", "device_id": f"android-{serial}",
                                       "metadata": {"serial": serial, "client": "device_bridge"},
-                                      "capabilities": ["device.status", "device.action"]}))
+                                      "capabilities": ["device.observe", "device.snapshot_image", "device.action"]}))
             hello = json.loads(await asyncio.wait_for(ws.recv(), timeout=10))
             if hello.get("type") != "hello" or not hello.get("session_id"):
                 raise RuntimeError("服务端未确认设备会话")

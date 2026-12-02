@@ -11,6 +11,7 @@ class ConfigTests(unittest.TestCase):
 [server]
 host = 0.0.0.0
 port = 9191
+exploration_debug = true
 [auth]
 token = test-token
 [models]
@@ -34,6 +35,7 @@ employee_no_env = OLD_EMPLOYEE_NO
             with patch.dict("os.environ", {"OLD_MODEL_KEY": "OLD_KEY", "OLD_EMPLOYEE_NO": "999"}):
                 company = get_llm_model_config("company")
         self.assertEqual((settings.host, settings.port, settings.auth_token), ("0.0.0.0", 9191, "test-token"))
+        self.assertTrue(settings.exploration_debug)
         self.assertEqual(model.model, "qwen")
         self.assertTrue(model.capabilities.supports_vision)
         self.assertEqual(model.extra_body, {"chat_template_kwargs": {"enable_thinking": False}})

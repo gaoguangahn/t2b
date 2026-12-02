@@ -57,25 +57,11 @@ class BridgeActionClient:
             timeout=timeout,
         )
 
-    async def status(self) -> dict[str, Any]:
-        return await self.command("device.status", timeout=10.0)
+    async def observe(self, *, capture_image: bool) -> dict[str, Any]:
+        return await self.command("device.observe", {"capture_image": capture_image}, timeout=45.0)
 
-
-    async def page_elements(self, light: bool = False) -> dict[str, Any]:
-        return await self.action("page_elements", {"light": light}, timeout=15.0)
-
-
-    async def screenshot(
-        self,
-        name: str,
-        *,
-        scale_factor: float = 1.0,
-    ) -> dict[str, Any]:
-        return await self.action(
-            "screenshot",
-            {"name": name, "scale_factor": scale_factor},
-            timeout=20.0,
-        )
+    async def snapshot_image(self, snapshot_id: str) -> dict[str, Any]:
+        return await self.command("device.snapshot_image", {"snapshot_id": snapshot_id}, timeout=20.0)
 
     async def click(self, x: float, y: float) -> dict[str, Any]:
         return await self.action("click", {"target": self.point(x, y)}, timeout=10.0)

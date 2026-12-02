@@ -9,15 +9,10 @@ class DeviceClient(Protocol):
     async def action(self, action: str, arguments: dict[str, Any] | None=None, *, timeout: float=10.0) -> dict[str, Any]:
         ...
 
-    async def status(self) -> dict[str, Any]:
+    async def observe(self, *, capture_image: bool) -> dict[str, Any]:
         ...
 
-
-    async def page_elements(self, light: bool=False) -> dict[str, Any]:
-        ...
-
-
-    async def screenshot(self, name: str, *, scale_factor: float=1.0) -> dict[str, Any]:
+    async def snapshot_image(self, snapshot_id: str) -> dict[str, Any]:
         ...
 
     async def click(self, x: float, y: float) -> dict[str, Any]:

@@ -11,6 +11,7 @@ class ServerSettings:
     host: str = "127.0.0.1"
     port: int = 9091
     auth_token: str = field(default="", repr=False)
+    exploration_debug: bool = False
 
 
 def read_config(config_path: str | Path | None = None) -> ConfigParser:
@@ -25,4 +26,5 @@ def load_settings(config_path: str | Path | None = None) -> ServerSettings:
         host=config.get("server", "host", fallback="127.0.0.1"),
         port=config.getint("server", "port", fallback=9091),
         auth_token=config.get("auth", "token", fallback=""),
+        exploration_debug=config.getboolean("server", "exploration_debug", fallback=False),
     )

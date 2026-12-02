@@ -2,6 +2,7 @@
 import base64
 import io
 import threading
+from uuid import uuid4
 import xml.etree.ElementTree as ET
 
 import uiautomator2 as u2
@@ -30,30 +31,48 @@ class AndroidDevice:
     def __init__(self, transport):
         self.device = u2.connect(transport)
         self.stopped = threading.Event()
+        self._snapshot: tuple[str, bytes | None] | None = None
+
+    def observe(self, *, capture_image: bool):
+        # 每轮在本地连续读取，图片只保留当前这一份，按需编码传输。
+        self._snapshot = None
+        d = self.device
+        width, height = d.window_size()
+        app = d.app_current()
+        controls = elements(d.dump_hierarchy(compressed=True))
+        image = None
+        if capture_image:
+            screenshot = d.screenshot().convert("RGB")
+            screenshot.thumbnail((max(1, screenshot.width // 2), max(1, screenshot.height // 2)))
+            output = io.BytesIO()
+            screenshot.save(output, format="JPEG")
+            image = output.getvalue()
+        snapshot_id = uuid4().hex
+        self._snapshot = snapshot_id, image
+        return {"snapshot_id": snapshot_id, "width": width, "height": height,
+                "package_name": app["package"], "activity_name": app["activity"], "elements": controls}
+
+    def snapshot_image(self, snapshot_id: str):
+        current = self._snapshot
+        if current is None or snapshot_id != current[0]:
+            raise ValueError("该截图快照已失效")
+        if current[1] is None:
+            raise ValueError("该快照未采集截图")
+        return {"image": base64.b64encode(current[1]).decode("ascii")}
 
     def dispatch(self, command, params):
         if self.stopped.is_set():
             raise RuntimeError("设备连接已经结束")
         d = self.device
-        if command == "device.status":
-            width, height = d.window_size()
-            app = d.app_current()
-            return dict(width=width, height=height, package_name=app["package"], activity_name=app["activity"])
+        if command == "device.observe":
+            return self.observe(capture_image=params["capture_image"])
+        if command == "device.snapshot_image":
+            return self.snapshot_image(params["snapshot_id"])
         if command != "device.action":
             raise ValueError("不支持的设备命令")
         action = params["action"]
         args = params.get("arguments", {})
-        if action == "page_elements":
-            return {"elements": elements(d.dump_hierarchy(compressed=True))}
-        if action == "screenshot":
-            image = d.screenshot().convert("RGB")
-            scale = args.get("scale_factor", 1)
-            if not 0 < scale <= 1:
-                raise ValueError("截图比例须在 (0,1] 范围内")
-            image.thumbnail((max(1, round(image.width * scale)), max(1, round(image.height * scale))))
-            output = io.BytesIO()
-            image.save(output, format="JPEG")
-            return {"image": base64.b64encode(output.getvalue()).decode("ascii")}
+        self._snapshot = None
         if action in ("click", "double_click", "long_click"):
             target = args["target"]
             kwargs = {"duration": args["duration"]} if action != "click" else {}
