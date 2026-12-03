@@ -28,20 +28,6 @@ SOFTWARE.
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AI脚本辅助生成工具进展审视</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!--
-      Signal style uses four font families:
-        1. Source Serif 4     — editorial serif for headlines, mixed roman + italic
-        2. DM Sans            — clean grotesque for body, stats numbers
-        3. IBM Plex Mono      — condensed mono labels, chrome, kickers
-        4. Noto Serif SC / Noto Sans SC — Chinese fallbacks for every role
-    -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,300;1,8..60,400;1,8..60,600;1,8..60,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap"
-      rel="stylesheet"
-    />
-
     <style>
       /* ╔══════════════════════════════════════════════════════════════════════╗
    ║  ZONE A · TOKENS  —  SIGNAL STYLE                                    ║
@@ -84,10 +70,10 @@ SOFTWARE.
         /* ── Typography ──────────────────────────────────────────────────── */
         /* Display + Heading: Source Serif 4 — editorial, authoritative.
            Mix roman and italic mid-sentence for the Signal look. */
-        --f-display: "Source Serif 4", "Noto Serif SC", Georgia, serif;
-        --f-heading: "Source Serif 4", "Noto Serif SC", Georgia, serif;
+        --f-display: "Source Serif 4", "Noto Serif SC", Georgia, "Songti SC", SimSun, serif;
+        --f-heading: var(--f-display);
         /* Body: DM Sans — clean grotesque, steps back so the serif leads */
-        --f-body: "DM Sans", "Noto Sans SC", system-ui, sans-serif;
+        --f-body: "DM Sans", "Noto Sans SC", system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
         /* Mono: IBM Plex Mono — the condensed editorial timestamp */
         --f-mono: "IBM Plex Mono", "JetBrains Mono", monospace;
 
@@ -1623,15 +1609,20 @@ SOFTWARE.
 }
 .review .toggle.on { background: var(--c-accent); }
 .review .toggle.on::before { inset-inline-start: auto; inset-inline-end: .14em; background: var(--c-bg); }
-.review .media-slot {
-  min-height: 32vh;
+.review .material-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.review .media-slot { min-width: 0; margin: 0; }
+.review .media-slot video {
+  display: block;
+  width: 100%;
+  aspect-ratio: auto 768 / 487;
+  max-height: 60vh;
+  object-fit: contain;
   background: var(--c-bg-alt);
-  border: 1px dashed var(--c-fg-3);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 1.1em;
+  border: 1px solid var(--c-border);
+  border-radius: .35em;
 }
+.review .media-slot figcaption { padding-top: .45em; color: var(--c-fg-2); font-size: .86em; }
+.review .media-slot a { color: var(--c-fg); }
 .review .review-notes { display: grid; gap: 1.1em; }
 .review .review-notes div { border-top: 1px solid var(--c-border); padding-top: .5em; }
 .review .review-notes dt { font-weight: 600; color: var(--c-accent); }
@@ -1717,7 +1708,28 @@ SOFTWARE.
 
 <section class="slide dark tech review " aria-label="从完整轨迹中选出能回放的路径"><header class="slide-chrome"><span class="label">脚本如何生成</span></header><div class="slide-body tech-body"><h2 class="h2" data-anim="fade-up" data-delay="0">从完整轨迹中选出能回放的路径</h2><div class="tech-content" data-anim="fade-up" data-delay="1"><div class="ordered-trace"><span>示例轨迹</span><b>开蓝牙</b><i>→</i><b class="verify">记录开启证据</b><i>→</i><b>关蓝牙</b><span>脚本按同一顺序写动作和断言</span></div><table><thead><tr><th scope="col">生成时的判断</th><th scope="col">用哪些证据</th><th scope="col">写入脚本的结果</th></tr></thead><tbody><tr><th scope="row">哪些动作要保留</th><td>看原始用例、动作理由、页面变化与后续落点。误点和恢复要连起来读。</td><td>删去误点及其恢复路径。若原点击正确，只是中途被挡，保留点击并按需要处理遮挡。</td></tr><tr><th scope="row">如何定位和验证</th><td>结合控件定位、备用坐标、前后页面和现场属性。</td><td>优先稳定控件。控件文案易变且区域可复用时，才用备用坐标。断言写在记录证据的位置。</td></tr><tr><th scope="row">哪些规则由项目决定</th><td>参考项目现有用例和规范，确认平台实际支持的方法。</td><td>按 exfw 的写法设置等待和遮挡处理。性能采集按规范选择动作，循环内也按实际采集顺序递增编号。</td></tr></tbody></table><p class="conclusion">例如整个目标需要重复三次，真机探索走一轮，脚本按原意循环三次。缺少可靠定位或验证依据时，在交付里标出。</p></div></div><footer class="slide-foot"><span class="label">脚本生成依据 · 用例原意 + 有序轨迹 + 目标项目规范</span></footer></section>
 
-<section class="slide dark tech review " aria-label="图库演示与应用进展"><header class="slide-chrome"><span class="label">实际验证</span></header><div class="slide-body tech-body"><h2 class="h2" data-anim="fade-up" data-delay="0">图库演示与应用进展</h2><div class="tech-content" data-anim="fade-up" data-delay="1"><div class="material-grid"><div class="media-slot"><div><h3>图库用例录屏</h3><p>预留实录位置</p></div></div><div><dl class="review-notes"><div><dt>案例材料</dt><dd>用例描述、真机探索录屏、与画面对应的关键轨迹和生成脚本。</dd></div><div><dt>应用进展</dt><dd>已经接入或试用的范围、确认过的结果，以及当前遇到的问题。</dd></div><div><dt>阶段结论</dt><dd>根据实际案例和应用数据说明当前可用范围。</dd></div></dl></div></div></div></div><footer class="slide-foot"><span class="label">视频与实际应用信息待补充</span></footer></section>
+<section class="slide dark tech review" aria-label="百度用例演示">
+  <header class="slide-chrome"><span class="label">实际验证</span></header>
+  <div class="slide-body tech-body">
+    <h2 class="h2" data-anim="fade-up" data-delay="0">百度用例演示</h2>
+    <div class="tech-content" data-anim="fade-up" data-delay="1">
+      <div class="material-grid">
+        <figure class="media-slot">
+          <video controls playsinline preload="metadata" aria-label="百度用例演示录屏">
+            <source src="assets/demo.mp4" type="video/mp4" />
+          </video>
+          <figcaption>百度用例录屏 · 3 分 08 秒 · <a href="assets/demo.mp4" target="_blank" rel="noopener">单独打开视频</a></figcaption>
+        </figure>
+        <dl class="review-notes">
+          <div><dt>用例输入</dt><dd>浏览百度首页，搜索「Magic6」并浏览结果，最后返回系统桌面。</dd></div>
+          <div><dt>真机探索</dt><dd>在手机上走一轮，记录实际动作、控件定位和页面变化。</dd></div>
+          <div><dt>脚本交付</dt><dd>Agent 按项目规范把探索轨迹转成用例脚本，供后续回放确认。</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-foot"><span class="label">百度案例 · 从用例描述到脚本</span></footer>
+</section>
 
 <section class="slide dark tech review " aria-label="让框架验证生成脚本能否稳定回放"><header class="slide-chrome"><span class="label">下一阶段</span></header><div class="slide-body tech-body"><h2 class="h2" data-anim="fade-up" data-delay="0">让框架验证生成脚本能否稳定回放</h2><div class="tech-content" data-anim="fade-up" data-delay="1"><p class="intro">下一步拟在现有 exfw 框架接入单条用例回放，利用运行结果处理当前最难提前确认的定位、等待和偶发遮挡问题。</p><div class="review-chain"><div><h3>运行生成脚本</h3><p>按已知起点回放，记录实际执行步骤和断言结果。</p></div><b class="chain-arrow" aria-hidden="true">→</b><div><h3>保留失败现场</h3><p>将失败步骤、错误信息、页面和控件一同交给 Agent。</p></div><b class="chain-arrow" aria-hidden="true">→</b><div><h3>修订后再次验证</h3><p>只调整有证据支撑的定位、等待或遮挡处理，保留原始用例目标。</p></div></div><div class="review-columns"><div><div class="review-block"><h3>优先落地</h3><p>先在现有性能动态模型场景验证从生成到运行，再评估自动诊断和自动修订的范围。</p></div></div><div><div class="review-block"><h3>验证口径</h3><p>用同一批用例比较首次回放通过率、人工修订工作量和修订后通过率。</p></div></div></div></div></div><footer class="slide-foot"><span class="label">计划中 · 回放、诊断与修订</span></footer></section>
     </div>
@@ -1772,6 +1784,7 @@ SOFTWARE.
 
           // Deactivate current slide: reset animations by toggling is-active
           const prev = slides[current];
+          prev.querySelector("video")?.pause();
           prev.classList.remove("is-active");
           // Force a reflow so removing then re-adding is-active (on same slide)
           // actually re-triggers the keyframe animations
@@ -1859,6 +1872,7 @@ SOFTWARE.
         document.addEventListener(
           "touchstart",
           function (e) {
+            if (e.target instanceof Element && e.target.closest("video")) return;
             touchStartX = e.touches[0].clientX;
             touchStartY = e.touches[0].clientY;
           },
@@ -1923,6 +1937,7 @@ syncNavigation();
 // Preserve native scrolling within narrow slides and their diagram.
 document.addEventListener('wheel', (event) => {
   if (!(event.target instanceof Element)) return;
+  if (event.target.closest('video')) { event.stopPropagation(); return; }
   const diagram = event.target.closest('.sequence-scroll');
   const body = event.target.closest('.tech-body');
   if ((diagram && diagram.scrollWidth > diagram.clientWidth + 2) ||
@@ -1933,6 +1948,7 @@ document.addEventListener('wheel', (event) => {
 
 document.addEventListener('keydown', (event) => {
   if (event.target instanceof Element) {
+    if (event.target.closest('video')) { event.stopPropagation(); return; }
     if (event.key === ' ' && event.target.closest('button')) event.stopPropagation();
     const diagram = event.target.closest('.sequence-scroll');
     if (diagram && diagram.scrollWidth > diagram.clientWidth + 2 &&

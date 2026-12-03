@@ -26,7 +26,10 @@ class Swipe(Decision):
     start: ClickPoint | None = None
     end: ClickPoint | None = None
     times: int = Field(ge=1, le=10)
-    interval: float | None = Field(default=None, ge=0)
+    interval: float | None = Field(
+        default=None, ge=0,
+        description="连续滑动之间的间隔，单位为秒。仅在用例明确指定间隔时填写；否则省略或传 null，执行时默认 1 秒。",
+    )
 
 
 class Drag(Decision):

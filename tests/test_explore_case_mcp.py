@@ -42,7 +42,7 @@ class ScriptedModel:
 
 class ExploreCaseMcpTests(unittest.TestCase):
     def run_case(self, model, *, repeat=1, unknown=False, disconnect_on=None, checked_activity="Settings",
-                 description="在蓝牙页打开、记录验证，然后关闭。", extra_elements=()):
+                 description="在蓝牙页打开、记录验证，然后关闭。", extra_elements=(), expected_swipe=None):
         commands, events = [], []
         checked = False
         snapshot_number = 0
@@ -90,6 +90,10 @@ class ExploreCaseMcpTests(unittest.TestCase):
                                 self.assertEqual(params, {"snapshot_id": snapshot_id})
                                 self.assertIsNotNone(cached_image)
                                 data = {"image": cached_image}
+                            elif action == "swipe" and expected_swipe is not None:
+                                self.assertEqual({key: params["arguments"][key] for key in expected_swipe},
+                                                 expected_swipe)
+                                data = {"completed_count": expected_swipe["times"]}
                             else:
                                 self.assertEqual(action, "click")
                                 checked = not checked
@@ -134,6 +138,20 @@ class ExploreCaseMcpTests(unittest.TestCase):
         self.assertNotIn("activity_changed", first)
         self.assertTrue(step["trace"][1]["observed"]["checked"])
         self.assertEqual([e["type"] for e in events].count("run_finished"), 1)
+
+    def test_swipe_uses_default_or_preserves_explicit_interval(self):
+        swipe = {"direction": "up", "times": 3}
+        for description, args, expected_interval in (
+            ("连续上滑三次。", swipe, 1.0),
+            ("连续上滑三次，每次间隔 15 秒。", {**swipe, "interval": 15.0}, 15.0),
+        ):
+            with self.subTest(description=description):
+                model = ScriptedModel([("Swipe", args), ("CompleteStep", {"reason": "已上滑三次"})])
+                result, commands, _ = self.run_case(model, description=description,
+                                                    expected_swipe={**swipe, "interval": expected_interval})
+                self.assertEqual(result["status"], "completed")
+                self.assertEqual(commands, ["device.observe", "swipe", "device.observe"])
+                self.assertEqual(result["steps"][0]["trace"][0]["args"], args)
 
     def test_target_label_surfaces_clickable_parent_without_using_duplicate_text(self):
         case = self

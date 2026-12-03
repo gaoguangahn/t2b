@@ -21,6 +21,8 @@ ENV/
 # Build and packaging outputs
 build/
 dist/
+# Local recording shipped with the HTML report, not source control.
+/docs/ai-script-report/assets/demo.mp4
 *.egg-info/
 *.egg
 .eggs/

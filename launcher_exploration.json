@@ -1,0 +1,266 @@
+{
+  "run_id": "ex_c138b816af21425ca1abac3ac96ff615",
+  "status": "completed",
+  "steps": [
+    {
+      "description": "在系统桌面向右滑动1次进入负一屏。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "在桌面工作区向右滑动1次后，当前显示天气卡片页（顶部大天气卡片、底部有页面指示点），该页为负一屏/智慧推荐页（包名仍为 launcher 的 UniHomeLauncher），未返回原应用列表主屏，说明已进入负一屏。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "right",
+            "times": 1
+          },
+          "reason": "在系统桌面工作区向右滑动一次，进入负一屏",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": "com.hihonor.android.launcher.unihome.UniHomeLauncher",
+          "activity_after": "com.hihonor.android.launcher.unihome.UniHomeLauncher"
+        }
+      ]
+    },
+    {
+      "description": "点击负一屏搜索框，再点击搜索，然后返回负一屏主页。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "已点击负一屏搜索框进入搜索页，点击“搜索”按钮得到搜索结果，随后两次系统返回，回到负一屏主页（launcher UniHomeLauncher，含搜索入口与天气卡片）。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "com.hihonor.android.launcher:id/search_enter_content"
+          },
+          "reason": "点击负一屏的搜索入口",
+          "click_point": [
+            500,
+            843
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.hihonor.android.launcher.unihome.UniHomeLauncher",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "com.hihonor.search:id/et_search_input"
+          },
+          "reason": "点击搜索输入框以激活输入",
+          "click_point": [
+            336,
+            554
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "com.hihonor.search:id/tv_search"
+          },
+          "reason": "点击“搜索”按钮执行搜索",
+          "click_point": [
+            883,
+            554
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 2.0
+          },
+          "reason": "等待搜索结果显示",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 2.0 seconds",
+          "completed_count": null,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "back",
+          "args": {},
+          "reason": "返回负一屏主页",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "back",
+          "args": {},
+          "reason": "再次返回以退出搜索进入的界面，回到负一屏",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.android.launcher.unihome.UniHomeLauncher"
+        }
+      ]
+    },
+    {
+      "description": "从负一屏滑回系统桌面。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "向右滑动负一屏未生效，改按系统Home键后回到系统桌面工作区（能看到设置、视频、音乐、图库、信息等桌面图标，无负一屏卡片）",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "right",
+            "times": 1
+          },
+          "reason": "从负一屏向右滑动，返回系统桌面主页",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": "com.hihonor.android.launcher.unihome.UniHomeLauncher",
+          "activity_after": null
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 1.0
+          },
+          "reason": "等待滑动页面切换动画结束，确认是否已回到系统桌面",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 1.0 seconds",
+          "completed_count": null,
+          "activity_before": null,
+          "activity_after": null
+        },
+        {
+          "type": "action",
+          "tool": "home",
+          "args": {},
+          "reason": "负一屏向右滑动未切换页面（仍显示YOYO智能体、微博热搜等卡片），按系统Home键返回系统桌面",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": null,
+          "activity_after": "com.hihonor.android.launcher.unihome.UniHomeLauncher"
+        }
+      ]
+    },
+    {
+      "description": "在系统桌面下拉弹出搜索框，等待2秒后上滑回到系统桌面。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "桌面下拉已弹出搜索框（com.hihonor.search HomeActivity，输入框 et_search_input），等待2秒后上滑未能收回，改用按系统返回两次退出搜索，当前已回到系统桌面（UniHomeLauncher，可见天气卡片与图标）。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "down",
+            "times": 1
+          },
+          "reason": "在系统桌面下拉弹出搜索框",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": "com.hihonor.android.launcher.unihome.UniHomeLauncher",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 2.0
+          },
+          "reason": "按用例要求弹出搜索框后等待2秒",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 2.0 seconds",
+          "completed_count": null,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 1
+          },
+          "reason": "上滑收起搜索框回到系统桌面",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "down",
+            "times": 1
+          },
+          "reason": "上滑未生效，改用下滑手势（配合返回键）收起搜索面板",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 1,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "back",
+          "args": {},
+          "reason": "上滑下滑均未收起搜索面板，按系统返回退出搜索回到桌面",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity"
+        },
+        {
+          "type": "action",
+          "tool": "back",
+          "args": {},
+          "reason": "搜索结果页仍在，按返回退出搜索回到桌面",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.hihonor.search.feature.mainpage.presentation.page.HomeActivity",
+          "activity_after": "com.hihonor.android.launcher.unihome.UniHomeLauncher"
+        }
+      ]
+    }
+  ]
+}

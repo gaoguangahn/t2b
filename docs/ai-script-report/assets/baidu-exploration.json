@@ -1,0 +1,215 @@
+{
+  "run_id": "ex_b9d0e2930bb94eae88fdfaa07a99092a",
+  "status": "completed",
+  "steps": [
+    {
+      "description": "打开百度进入首页，上滑5次、下滑3次。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "已从桌面点击百度图标启动，进入百度首页（com.baidu.searchbox.MainActivity，底部“百度”选中，“推荐”等频道显示）；随后在首页上滑5次（成功计数5）、下滑3次（成功计数3），页面内容随之变化，仍在百度首页。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "description": "百度  1 条通知"
+          },
+          "reason": "点击桌面上的百度图标以启动百度进入首页",
+          "click_point": [
+            384,
+            501
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.hihonor.android.launcher.unihome.UniHomeLauncher",
+          "activity_after": "com.baidu.searchbox.MainActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 5
+          },
+          "reason": "在百度首页上滑5次浏览内容",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 5,
+          "activity_before": "com.baidu.searchbox.MainActivity",
+          "activity_after": "com.baidu.searchbox.MainActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "down",
+            "times": 3
+          },
+          "reason": "在百度首页下滑3次回看内容",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 3,
+          "activity_before": "com.baidu.searchbox.MainActivity",
+          "activity_after": "com.baidu.searchbox.MainActivity"
+        }
+      ]
+    },
+    {
+      "description": "点击搜索框，输入“Magic6”，点击“搜索”，上滑5次、下滑3次。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "点击搜索框输入“Magic6”并点击“搜索”，已加载“Magic6 - 百度”结果页（显示荣耀Magic6商品知识卡片），随后上滑5次、下滑3次均执行成功，页面仍停留在结果页。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "text": "k385列车全部途经站点"
+          },
+          "reason": "点击顶部搜索框进入搜索输入页",
+          "click_point": [
+            362,
+            79
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.baidu.searchbox.MainActivity",
+          "activity_after": "com.baidu.browser.search.LightSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "input_text",
+          "args": {
+            "text": "Magic6"
+          },
+          "reason": "在搜索输入框输入关键词 Magic6",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.baidu.browser.search.LightSearchActivity",
+          "activity_after": "com.baidu.browser.search.LightSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "text": "搜索"
+          },
+          "reason": "输入完成，点击右上角“搜索”按钮发起搜索",
+          "click_point": [
+            875,
+            120
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.baidu.browser.search.LightSearchActivity",
+          "activity_after": "com.baidu.browser.search.LightSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "wait",
+          "args": {
+            "duration": 2.0
+          },
+          "reason": "等待搜索结果页加载完成",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": "waited 2.0 seconds",
+          "completed_count": null,
+          "activity_before": "com.baidu.browser.search.LightSearchActivity",
+          "activity_after": "com.baidu.browser.search.LightSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "up",
+            "times": 5
+          },
+          "reason": "搜索结果页上滑5次浏览内容",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 5,
+          "activity_before": "com.baidu.browser.search.LightSearchActivity",
+          "activity_after": "com.baidu.browser.search.LightSearchActivity"
+        },
+        {
+          "type": "action",
+          "tool": "swipe",
+          "args": {
+            "direction": "down",
+            "times": 3
+          },
+          "reason": "搜索结果页下滑3次回看内容",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": 3,
+          "activity_before": "com.baidu.browser.search.LightSearchActivity",
+          "activity_after": "com.baidu.browser.search.LightSearchActivity"
+        }
+      ]
+    },
+    {
+      "description": "返回首页，再返回系统桌面。",
+      "repeat": 1,
+      "status": "completed",
+      "reason": "点击底部“首页”后弹出“添加到主屏幕”对话框，点“取消”关闭并回到百度首页（MainActivity，底部“百度”tab 选中）；随后按系统 Home，当前已在荣耀桌面（UniHomeLauncher），目标完成。",
+      "trace": [
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "description": "首页"
+          },
+          "reason": "点击底部“首页”返回百度首页",
+          "click_point": [
+            888,
+            946
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.baidu.browser.search.LightSearchActivity",
+          "activity_after": "com.hihonor.android.launcher.dragndrop.AddItemActivity"
+        },
+        {
+          "type": "action",
+          "tool": "click",
+          "args": {
+            "resourceId": "android:id/button2"
+          },
+          "reason": "点了“首页”后弹出了“添加到主屏幕”对话框，点“取消”关闭，回到百度页面",
+          "click_point": [
+            292,
+            901
+          ],
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.hihonor.android.launcher.dragndrop.AddItemActivity",
+          "activity_after": "com.baidu.searchbox.MainActivity"
+        },
+        {
+          "type": "action",
+          "tool": "home",
+          "args": {},
+          "reason": "已回到百度首页（MainActivity，底部“百度”选中），按系统 Home 返回桌面",
+          "click_point": null,
+          "execution_status": "succeeded",
+          "outcome": null,
+          "completed_count": null,
+          "activity_before": "com.baidu.searchbox.MainActivity",
+          "activity_after": "com.hihonor.android.launcher.unihome.UniHomeLauncher"
+        }
+      ]
+    }
+  ]
+}
