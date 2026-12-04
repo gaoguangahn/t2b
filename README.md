@@ -68,11 +68,14 @@ uv run --no-sync python tools/device-bridge/build_release.py --server 'https://e
 ```json
 {
   "session_id": "设备桥接返回的会话 ID",
+  "app_notes": "在设置首页的「更多连接」里可以找到蓝牙入口。",
   "steps": [
-    {"description": "在蓝牙设置页开启蓝牙，验证已经开启，再关闭蓝牙。", "repeat": 3}
+    {"description": "进入蓝牙设置页，开启蓝牙，验证已经开启，再关闭蓝牙。", "repeat": 3}
   ]
 }
 ```
+
+`app_notes` 是可选的应用说明，可以填写按钮位置、界面别名、入口路径或偶发弹窗。服务端在每个目标块里把它作为识别页面的参考。通过 `--steps-file` 提交时同样把它与 `steps` 写在同一级。
 
 每个目标块在手机上探索一轮。`repeat` 由 agent 写入生成的脚本。返回的 `trace` 按顺序包含 `action` 和 `verify`，坐标单位是屏幕各轴的 0～1000。设备断开后，结果包含已记录的轨迹和阻塞原因。截图和控件树只在探索期间使用，由 Skill 根据返回的轨迹生成脚本。
 

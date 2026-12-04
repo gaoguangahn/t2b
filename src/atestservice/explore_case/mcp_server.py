@@ -18,7 +18,7 @@ from atestservice.bridge.action_client import BridgeActionClient
 from atestservice.bridge.routes import router as bridge_router
 from atestservice.bridge.sessions import BridgeSessionError, BridgeSessionManager
 from atestservice.runtime.event_payloads import text_event
-from .models import ExplorationResult, Step
+from .models import ExplorationResult, Step, Text
 from .service import explore
 
 logger = logging.getLogger(__name__)
@@ -52,6 +52,7 @@ def create_device_app(settings: ServerSettings | None = None, *, model_factory=c
     async def explore_case(
         steps: Annotated[list[Step], Field(min_length=1)], ctx: Context,
         session_id: str | None = None,
+        app_notes: Annotated[Text | None, Field(description="应用操作线索，如某页面上的入口位置、按钮别名或偶发弹窗。仅供本次探索参考。")] = None,
     ) -> ExplorationResult:
         """在已连接的手机上逐目标探索一轮，返回可供编写脚本的有序动作与验证证据。多桥接时指定会话。"""
         user = ctx.request_context.request.state.user
@@ -99,7 +100,7 @@ def create_device_app(settings: ServerSettings | None = None, *, model_factory=c
                 await progress("run_started", "开始探索用例")
                 device = BridgeActionClient(sessions, session.session_id, run_id=run_id)
                 result = await explore(steps, run_id=run_id, device=device, model=model_factory(),
-                                       progress=progress, model_call=model_call)
+                                       progress=progress, model_call=model_call, app_notes=app_notes)
                 if result.status == "completed":
                     await progress("run_finished", "探索完成")
                 else:

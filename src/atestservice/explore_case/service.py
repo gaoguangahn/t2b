@@ -25,6 +25,7 @@ async def await_model(call):
 async def explore(
     steps: list[Step], *, run_id: str, device: DeviceClient,
     model: LangChainStructuredLLM, progress: Progress, model_call: ModelCall = await_model,
+    app_notes: str | None = None,
 ) -> ExplorationResult:
     results = []
     for step in steps:
@@ -34,7 +35,7 @@ async def explore(
         page = Observation(device, capture_image=model.config.capabilities.supports_vision)
         try:
             await progress("step_started", step.description)
-            await explore_step(result, previous, page, model, progress, model_call)
+            await explore_step(result, previous, page, model, progress, model_call, app_notes=app_notes)
         except Exception as exc:
             result.reason = str(exc) or type(exc).__name__
         if result.status == "blocked":
@@ -45,10 +46,10 @@ async def explore(
 
 async def explore_step(
     result: StepResult, previous: list[str], page: Observation,
-    model: LangChainStructuredLLM, progress: Progress, model_call: ModelCall,
+    model: LangChainStructuredLLM, progress: Progress, model_call: ModelCall, *, app_notes: str | None,
 ) -> None:
     scene = await page.refresh(result.description)
-    chat = Conversation(model, result.description, previous, scene)
+    chat = Conversation(model, result.description, previous, scene, app_notes=app_notes)
     executor = ActionExecutor(page.device)
     for _ in range(80):
         tool, call_id = await model_call(chat.decide())

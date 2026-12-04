@@ -65,10 +65,13 @@ async def explore(args):
         await rpc(client, "notifications/initialized", {})
 
         async def submit(session_id):
+            arguments = {"steps": steps, "session_id": session_id}
+            if request.get("app_notes") is not None:
+                arguments["app_notes"] = request["app_notes"]
             try:
                 reply = await rpc(client, "tools/call", {
                     "name": "explore_case",
-                    "arguments": {"steps": steps, "session_id": session_id},
+                    "arguments": arguments,
                 }, request_id=2, timeout=args.timeout_sec)
             except httpx.TransportError as exc:
                 raise RuntimeError("未收到完整探索结果，请先确认手机现场再重试") from exc

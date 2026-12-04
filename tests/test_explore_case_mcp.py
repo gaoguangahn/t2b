@@ -42,7 +42,8 @@ class ScriptedModel:
 
 class ExploreCaseMcpTests(unittest.TestCase):
     def run_case(self, model, *, repeat=1, unknown=False, disconnect_on=None, checked_activity="Settings",
-                 description="在蓝牙页打开、记录验证，然后关闭。", extra_elements=(), expected_swipe=None):
+                 description="在蓝牙页打开、记录验证，然后关闭。", extra_elements=(), expected_swipe=None,
+                 app_notes=None, next_steps=()):
         commands, events = [], []
         checked = False
         snapshot_number = 0
@@ -54,7 +55,9 @@ class ExploreCaseMcpTests(unittest.TestCase):
                 with client.websocket_connect("/ws/device", headers=HEADERS) as plugin:
                     plugin.send_json({"type": "register", "device_id": "fake"})
                     self.assertEqual(plugin.receive_json()["type"], "hello")
-                    arguments = {"steps": [{"description": description, "repeat": repeat}]}
+                    arguments = {"steps": [{"description": description, "repeat": repeat}, *next_steps]}
+                    if app_notes is not None:
+                        arguments["app_notes"] = app_notes
                     request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                                "params": {"name": "explore_case", "arguments": arguments}}
                     running = pool.submit(client.post, "/mcp/", headers=HEADERS, json=request)
@@ -186,6 +189,25 @@ class ExploreCaseMcpTests(unittest.TestCase):
         self.assertEqual(result["status"], "completed")
         self.assertEqual(commands, ["device.observe", "click", "device.observe"])
         self.assertEqual(result["steps"][0]["trace"][0]["args"], {"resourceId": "app:id/album"})
+
+    def test_app_notes_reach_each_step_and_survive_compaction(self):
+        app_notes = "消息入口在首页右上角，是一个铃铛图标。"
+        goals = ["进入消息页。", "返回首页。"]
+        contexts = []
+
+        class ModelWithNotes(ScriptedModel):
+            async def invoke_tool_message(self, messages, tools, *, options):
+                contexts.append(json.loads(messages[1]["content"]))
+                return await super().invoke_tool_message(messages, tools, options=options)
+
+        model = ModelWithNotes([("Wait", {"duration": 0.001})] * 10 + [("CompleteStep", {})] * 2)
+        result, _, _ = self.run_case(model, description=goals[0], app_notes=app_notes,
+                                     next_steps=[{"description": goals[1]}])
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(model.summary_count, 1)
+        self.assertEqual([context["应用说明"] for context in contexts], [app_notes] * 12)
+        self.assertEqual([context["本轮目标"] for context in contexts], [goals[0]] * 11 + [goals[1]])
+        self.assertEqual([step["description"] for step in result["steps"]], goals)
 
     def test_screenshot_on_tenth_turn_is_used_before_compaction(self):
         model = ScriptedModel([

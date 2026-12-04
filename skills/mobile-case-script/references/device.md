@@ -2,7 +2,7 @@
 
 在接手机的 Windows x64 电脑上使用完整的 Skill 发布包。发布包的 `bin/atest-bridge/` 包含桥接 EXE、运行时和 ADB。首次连接时在手机上确认 USB 调试授权。如果 Windows 无法识别设备，按设备厂商说明准备 USB 驱动。
 
-将确认的用例写成 UTF-8 JSON，使用 [用例整理](prepare.md) 中的 `steps` 结构。服务启动后，从 Skill 目录直接运行 EXE，用例文件可传绝对路径。
+将确认的用例写成 UTF-8 JSON，按 [用例整理](prepare.md) 填写 `steps` 和可选的 `app_notes`。服务启动后，从 Skill 目录直接运行 EXE，用例文件可传绝对路径。
 
 ```text
 .\bin\atest-bridge\atest-bridge.exe explore --steps-file "D:\path\confirmed-case.json"

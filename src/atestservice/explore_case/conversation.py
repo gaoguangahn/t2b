@@ -9,6 +9,7 @@ from .tools import TOOLS, ShowScreenshot
 
 logger = logging.getLogger(__name__)
 SYSTEM = """你在真机上为编写可回放脚本收集证据。每轮只调用一个工具，按当前目标的原意、顺序、次数推进一轮。
+应用说明可用来识别按钮、入口和偶发界面；以当前快照确认线索是否符合现场。说明不增加用例步骤或验证，也不能代替现场证据。
 每次设备观察会采集 Activity、控件和可用截图。优先按最新候选编号选择目标；难以区分或没有候选时，如果有 ShowScreenshot 工具，用它查看同一轮已采集的截图。
 结合候选的文字、位置和状态选择目标。child_labels 是容器内的文字，只用于理解容器的用途。看图后仍优先选择语义和位置均吻合的候选；确无对应项才给截图坐标，横纵各自按图宽、高归一化到 0～1000。
 设备动作和 Wait 结束后会自动返回新观察，旧控件编号和旧截图失效。页面仍在加载或同轮证据明显不一致时，用短暂 Wait 等待并取得新观察，在 reason 中说明等待的是业务流程还是为了复查现场。
@@ -31,12 +32,13 @@ def encode(data):
 
 
 class Conversation:
-    def __init__(self, model, description, previous, scene):
+    def __init__(self, model, description, previous, scene, *, app_notes: str | None = None):
         self.model = model
         self.tools = {name: tool for name, tool in TOOLS.items()
                       if tool is not ShowScreenshot or model.config.capabilities.supports_vision}
-        self.prefix = [{"role": "system", "content": SYSTEM},
-                       {"role": "user", "content": encode({"已完成目标": previous, "本轮目标": description})}]
+        context = {"应用说明": app_notes} if app_notes else {}
+        context.update({"已完成目标": previous, "本轮目标": description})
+        self.prefix = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": encode(context)}]
         self.messages = [*self.prefix, {"role": "user", "content": encode(scene)}]
         self.turns = 0
 
